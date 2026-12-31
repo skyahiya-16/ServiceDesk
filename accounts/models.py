@@ -55,7 +55,7 @@ class User(AbstractBaseUser,PermissionsMixin):
     class Meta:
         ordering = ['email']
 
-    def _str_(self):
+    def __str__(self):
         return self.email
 
     def get_full_name(self):

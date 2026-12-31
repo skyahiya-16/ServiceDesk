@@ -1,347 +1,181 @@
-
 {% extends "base.html" %}
 {% block title %}Assign Ticket to Agent | ServiceDesk{% endblock %}
+
 {% block content %}
-
-<div class="container py-5">
-
+<div class="container py-2">
     <div class="row justify-content-center">
         <div class="col-12 col-lg-8 col-xl-7">
-
-            <!-- Page Heading -->
-            <div class="text-center mb-4">
-                <div class="bg-primary bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3"
-                     style="width: 65px; height: 65px;">
-                    <i class="bi bi-person-check-fill text-primary fs-2"></i>
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h3 class="fw-bold text-dark mb-1">Assign Ticket to Agent</h3>
+                    <p class="text-secondary mb-0">Select a department, team, and agent for this support ticket.</p>
                 </div>
-
-                <h3 class="fw-bold mb-2">Assign Ticket to Agent</h3>
-                <p class="text-muted mb-0">
-                    Select a department, team, and agent to assign this ticket.
-                </p>
+                <a href="{% url 'view_assigned_tickets' %}" class="btn btn-outline-secondary fw-semibold text-nowrap flex-shrink-0">
+                    <i class="bi bi-arrow-left me-1"></i> Back
+                </a>
             </div>
 
-            <!-- Main Card -->
-            <div class="card border-0 shadow rounded-4 overflow-hidden">
+            {% if error %}
+                <div class="alert alert-danger alert-dismissible fade show shadow-sm mb-4" role="alert">
+                    <i class="bi bi-exclamation-circle-fill me-2"></i>{{ error }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endif %}
 
-                <!-- Card Header -->
-                <div class="card-header bg-primary text-white border-0 p-4">
-                    <h5 class="fw-bold mb-1">
-                        <i class="bi bi-ticket-perforated-fill me-2"></i>
-                        Ticket Assignment
-                    </h5>
-                    <p class="small text-white-50 mb-0">
-                        Review ticket information and select an agent.
-                    </p>
+            <div class="card border-0 overflow-hidden">
+                <div class="card-header bg-white p-4">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <div>
+                            <span class="badge bg-primary-subtle text-primary fw-semibold mb-1">{{ ticket.ticket_number }}</span>
+                            <h5 class="fw-bold text-dark mb-0">{{ ticket.subject }}</h5>
+                        </div>
+                        <span class="badge bg-secondary-subtle text-secondary rounded-pill px-3 py-2">
+                            Current: {{ ticket.get_status_display }}
+                        </span>
+                    </div>
                 </div>
 
                 <div class="card-body p-4 p-md-5">
-
-                    <!-- Ticket Information -->
-                    <div class="mb-4">
-                        <h6 class="fw-bold mb-3">
-                            <i class="bi bi-info-circle-fill text-primary me-2"></i>
-                            Ticket Information
-                        </h6>
-
-                        <div class="bg-light rounded-3 p-3 p-md-4">
-
-                            <div class="mb-3">
-                                <label class="form-label fw-semibold text-muted small">
-                                    TICKET NUMBER
-                                </label>
-
-                                <input
-                                    type="text"
-                                    class="form-control bg-white"
-                                    value="{{ ticket.ticket_number }}"
-                                    readonly
-                                >
-                            </div>
-
-                            <div>
-                                <label class="form-label fw-semibold text-muted small">
-                                    SUBJECT
-                                </label>
-
-                                <input
-                                    type="text"
-                                    class="form-control bg-white"
-                                    value="{{ ticket.subject }}"
-                                    readonly
-                                >
-                            </div>
-
-                        </div>
-                    </div>
-
-                    <hr class="my-4">
-
-                    <!-- Assignment Details -->
-                    <div class="mb-4">
-                        <h6 class="fw-bold mb-1">
-                            <i class="bi bi-diagram-3-fill text-primary me-2"></i>
-                            Assignment Details
-                        </h6>
-
-                        <p class="text-muted small mb-0">
-                            Follow the steps below to select the right agent.
-                        </p>
-                    </div>
-
                     <form method="POST">
                         {% csrf_token %}
 
-                        <!-- Department -->
                         <div class="mb-4">
-                            <label for="department" class="form-label fw-semibold">
-                                <span class="badge bg-primary rounded-circle me-2">1</span>
-                                Select Department <span class="text-danger">*</span>
+                            <label for="department" class="form-label fw-semibold text-dark">
+                                1. Select Department <span class="text-danger">*</span>
                             </label>
-
-                            <select
-                                name="department"
-                                id="department"
-                                class="form-select form-select-lg"
-                                required
-                            >
+                            <select name="department" id="department" class="form-select" required>
                                 <option value="">Choose Department</option>
-
                                 {% for department in departments %}
-                                    <option value="{{ department.id }}">
-                                        {{ department.name }}
-                                    </option>
+                                    <option value="{{ department.id }}">{{ department.name }}</option>
                                 {% endfor %}
                             </select>
-
-                            <div class="form-text">
-                                Choose the department responsible for this ticket.
-                            </div>
+                            <div class="form-text">Choose the department responsible for this ticket.</div>
                         </div>
 
-                        <!-- Team -->
                         <div class="mb-4">
-                            <label for="team" class="form-label fw-semibold">
-                                <span class="badge bg-primary rounded-circle me-2">2</span>
-                                Select Team <span class="text-danger">*</span>
+                            <label for="team" class="form-label fw-semibold text-dark">
+                                2. Select Team <span class="text-danger">*</span>
                             </label>
-
-                            <select
-                                name="team"
-                                id="team"
-                                class="form-select form-select-lg"
-                                required
-                                disabled
-                            >
+                            <select name="team" id="team" class="form-select" required disabled>
                                 <option value="">First select department</option>
                             </select>
-
-                            <div class="form-text">
-                                Teams will load after selecting a department.
-                            </div>
+                            <div class="form-text">Teams load automatically when a department is chosen.</div>
                         </div>
 
-                        <!-- Agent -->
                         <div class="mb-4">
-                            <label for="agent" class="form-label fw-semibold">
-                                <span class="badge bg-primary rounded-circle me-2">3</span>
-                                Select Agent <span class="text-danger">*</span>
+                            <label for="agent" class="form-label fw-semibold text-dark">
+                                3. Select Agent <span class="text-danger">*</span>
                             </label>
-
-                            <select
-                                name="agent"
-                                id="agent"
-                                class="form-select form-select-lg"
-                                required
-                                disabled
-                            >
+                            <select name="agent" id="agent" class="form-select" required disabled>
                                 <option value="">First select team</option>
                             </select>
-
-                            <div class="form-text">
-                                Available agents will load after selecting a team.
-                            </div>
+                            <div class="form-text">Available agents load automatically when a team is chosen.</div>
                         </div>
 
-
                         <div class="mb-4">
-                            <label for="priority" class="form-label fw-semibold">
-                                <span class="badge bg-primary rounded-circle me-2">4</span>
-                                Select Priority <span class="text-danger">*</span>
+                            <label for="priority" class="form-label fw-semibold text-dark">
+                                4. Priority <span class="text-danger">*</span>
                             </label>
-
-                            <select name="priority" id="priority"
-                                    class="form-select form-select-lg" required>
-
-                                <option value="" selected disabled>Select Priority</option>
-
+                            <select name="priority" id="priority" class="form-select" required>
+                                <option value="" disabled>Select Priority</option>
                                 {% for key, value in priorities %}
-                                    <option value="{{ key }}" 
-                                        {% if ticket.priority == key %}selected{% endif %}>
+                                    <option value="{{ key }}" {% if ticket.priority == key %}selected{% endif %}>
                                         {{ value }}
                                     </option>
                                 {% endfor %}
-
                             </select>
                         </div>
 
-
                         <hr class="my-4">
 
-                        <!-- Buttons -->
-                        <div class="d-flex flex-column flex-sm-row justify-content-end gap-2">
-
-                            <a
-                                href="{% url 'view_assigned_tickets' %}"
-                                class="btn btn-outline-secondary btn-lg fw-semibold"
-                            >
-                                <i class="bi bi-x-circle me-2"></i>
+                        <div class="d-flex justify-content-end gap-2">
+                            <a href="{% url 'view_assigned_tickets' %}" class="btn btn-outline-secondary fw-semibold px-4">
                                 Cancel
                             </a>
-
-                            <button
-                                type="submit"
-                                class="btn btn-primary btn-lg fw-semibold"
-                            >
-                                <i class="bi bi-check-circle-fill me-2"></i>
-                                Assign Ticket
+                            <button type="submit" class="btn btn-primary fw-semibold px-4">
+                                <i class="bi bi-check-circle me-1"></i> Assign Ticket
                             </button>
-
                         </div>
-
                     </form>
                 </div>
-
-                <!-- Card Footer -->
-                <div class="card-footer bg-light border-0 text-center py-3">
-                    <small class="text-muted">
-                        <i class="bi bi-shield-check me-1"></i>
-                        ServiceDesk Ticket Assignment
-                    </small>
-                </div>
-
             </div>
         </div>
     </div>
 </div>
 
-
-<!-- Existing AJAX Functionality -->
 <script>
 const departmentDropdown = document.getElementById("department");
 const teamDropdown = document.getElementById("team");
 const agentDropdown = document.getElementById("agent");
 
-
-// When department changes, load its teams
 departmentDropdown.addEventListener("change", function () {
-
     const departmentId = this.value;
-
     teamDropdown.innerHTML = '<option value="">Loading teams...</option>';
     agentDropdown.innerHTML = '<option value="">First select team</option>';
-
     teamDropdown.disabled = true;
     agentDropdown.disabled = true;
 
     if (!departmentId) {
-        teamDropdown.innerHTML =
-            '<option value="">First select department</option>';
+        teamDropdown.innerHTML = '<option value="">First select department</option>';
         return;
     }
 
-    fetch(
-        `{% url 'get_department_teams' %}?department_id=${departmentId}`
-    )
-    .then(response => {
-        if (!response.ok) throw new Error("Unable to load teams");
-        return response.json();
-    })
-    .then(data => {
-
-        teamDropdown.innerHTML =
-            '<option value="">Choose Team</option>';
-
-        data.teams.forEach(team => {
-            const option = document.createElement("option");
-            option.value = team.id;
-            option.textContent = team.name;
-            teamDropdown.appendChild(option);
+    fetch(`{% url 'get_department_teams' %}?department_id=${departmentId}`)
+        .then(response => {
+            if (!response.ok) throw new Error("Unable to load teams");
+            return response.json();
+        })
+        .then(data => {
+            teamDropdown.innerHTML = '<option value="">Choose Team</option>';
+            data.teams.forEach(team => {
+                const option = document.createElement("option");
+                option.value = team.id;
+                option.textContent = team.name;
+                teamDropdown.appendChild(option);
+            });
+            teamDropdown.disabled = data.teams.length === 0;
+            if (data.teams.length === 0) {
+                teamDropdown.innerHTML = '<option value="">No teams available</option>';
+            }
+        })
+        .catch(() => {
+            teamDropdown.innerHTML = '<option value="">Error loading teams</option>';
         });
-
-        teamDropdown.disabled = false;
-
-        if (data.teams.length === 0) {
-            teamDropdown.innerHTML =
-                '<option value="">No teams available</option>';
-            teamDropdown.disabled = true;
-        }
-
-    })
-    .catch(error => {
-        console.error(error);
-        teamDropdown.innerHTML =
-            '<option value="">Error loading teams</option>';
-    });
-
 });
 
-
-// When team changes, load its agents
 teamDropdown.addEventListener("change", function () {
-
     const teamId = this.value;
     const departmentId = departmentDropdown.value;
-
     agentDropdown.innerHTML = '<option value="">Loading agents...</option>';
     agentDropdown.disabled = true;
 
     if (!teamId) {
-        agentDropdown.innerHTML =
-            '<option value="">First select team</option>';
+        agentDropdown.innerHTML = '<option value="">First select team</option>';
         return;
     }
 
-    fetch(
-        `{% url 'get_team_agents' %}?team_id=${teamId}&department_id=${departmentId}`
-    )
-    .then(response => {
-        if (!response.ok) throw new Error("Unable to load agents");
-        return response.json();
-    })
-    .then(data => {
-
-        agentDropdown.innerHTML =
-            '<option value="">Choose Agent</option>';
-
-        data.agents.forEach(agent => {
-
-            const option = document.createElement("option");
-
-            option.value = agent.user_id__id;
-
-            option.textContent =
-                `${agent.user_id__first_name} ${agent.user_id__last_name}`;
-
-            agentDropdown.appendChild(option);
-
+    fetch(`{% url 'get_team_agents' %}?team_id=${teamId}&department_id=${departmentId}`)
+        .then(response => {
+            if (!response.ok) throw new Error("Unable to load agents");
+            return response.json();
+        })
+        .then(data => {
+            agentDropdown.innerHTML = '<option value="">Choose Agent</option>';
+            data.agents.forEach(agent => {
+                const option = document.createElement("option");
+                option.value = agent.user_id__id;
+                option.textContent = `${agent.user_id__first_name} ${agent.user_id__last_name}`;
+                agentDropdown.appendChild(option);
+            });
+            if (data.agents.length > 0) {
+                agentDropdown.disabled = false;
+            } else {
+                agentDropdown.innerHTML = '<option value="">No agents available</option>';
+            }
+        })
+        .catch(() => {
+            agentDropdown.innerHTML = '<option value="">Error loading agents</option>';
         });
-
-        if (data.agents.length > 0) {
-            agentDropdown.disabled = false;
-        } else {
-            agentDropdown.innerHTML =
-                '<option value="">No agents available</option>';
-        }
-
-    })
-    .catch(error => {
-        console.error(error);
-        agentDropdown.innerHTML =
-            '<option value="">Error loading agents</option>';
-    });
-
 });
 </script>
-
 {% endblock content %}

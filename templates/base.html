@@ -5,714 +5,498 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    <meta name="theme-color" content="#102820">
     <title>{% block title %}ServiceDesk{% endblock %}</title>
+    <link rel="icon" type="image/png" href="{% static 'img/Servicedesk.png' %}">
+    <link rel="manifest" href="{% url 'web_manifest' %}">
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
-    <style>
-
-        :root {
-            --bg: #080c1b;
-            --surface: #11182e;
-            --surface-light: #19223d;
-            --purple: #852cff;
-            --blue: #315eff;
-            --text: #f5f6ff;
-            --muted: #a3acc7;
-            --border: rgba(255,255,255,.09);
-        }
-
-        /* GLOBAL */
-
-        * {
-            box-sizing: border-box;
-        }
-
-        html {
-            scroll-behavior: smooth;
-        }
-
-        body {
-            font-family: 'Inter', sans-serif;
-            background: var(--bg) !important;
-            color: var(--text) !important;
-            min-height: 100vh;
-            overflow-x: hidden;
-            position: relative;
-        }
-
-        body::before {
-            content: "";
-            position: fixed;
-            width: 450px;
-            height: 450px;
-            background: #702aff;
-            filter: blur(180px);
-            opacity: .13;
-            top: -180px;
-            left: -150px;
-            z-index: -1;
-            pointer-events: none;
-        }
-
-        body::after {
-            content: "";
-            position: fixed;
-            width: 450px;
-            height: 450px;
-            background: #1268ff;
-            filter: blur(180px);
-            opacity: .12;
-            bottom: -180px;
-            right: -150px;
-            z-index: -1;
-            pointer-events: none;
-        }
-
-        /* NAVBAR */
-
-        .navbar {
-            min-height: 72px;
-            padding: 12px 24px !important;
-            background: rgba(9, 13, 29, .88) !important;
-            backdrop-filter: blur(20px);
-            border-bottom: 1px solid var(--border);
-            box-shadow: 0 5px 30px rgba(0,0,0,.25) !important;
-        }
-
-        .navbar-brand {
-            color: white !important;
-            font-size: 22px;
-            font-weight: 800 !important;
-            letter-spacing: -.7px;
-            transition: .3s;
-        }
-
-        .navbar-brand:hover {
-            color: #b88aff !important;
-        }
-
-        .navbar-brand i {
-            color: #a855f7;
-            font-size: 25px;
-            filter: drop-shadow(0 0 8px rgba(168,85,247,.7));
-        }
-
-        /* NAVBAR BUTTONS */
-
-        .navbar .btn {
-            border-radius: 9px;
-            font-size: 13px;
-            font-weight: 600;
-            padding: 9px 17px !important;
-            transition: .3s;
-        }
-
-        .navbar .btn-outline-light {
-            color: #dce3ff !important;
-            border: 1px solid rgba(255,255,255,.15) !important;
-            background: rgba(255,255,255,.035);
-        }
-
-        .navbar .btn-outline-light:hover {
-            color: white !important;
-            border-color: #9251ff !important;
-            background: rgba(132,44,255,.18) !important;
-            box-shadow: 0 0 15px rgba(132,44,255,.2);
-            transform: translateY(-2px);
-        }
-
-        /* USER ROLE BADGE */
-
-        .navbar .badge {
-            background: linear-gradient(110deg, #8535ff, #315eff) !important;
-            padding: 7px 12px;
-            border-radius: 7px;
-            font-size: 10px;
-            font-weight: 700;
-            letter-spacing: .4px;
-        }
-
-        .navbar .text-light {
-            color: #e0e5fa !important;
-            font-size: 13px;
-            font-weight: 600;
-        }
-
-        /* MAIN CONTENT */
-
-        main.container-fluid {
-            padding: 30px !important;
-            min-height: calc(100vh - 72px);
-        }
-
-        /* CARDS */
-
-        .card {
-            color: var(--text) !important;
-            background: linear-gradient(
-                145deg,
-                rgba(25,33,62,.95),
-                rgba(13,19,39,.97)
-            ) !important;
-            border: 1px solid var(--border) !important;
-            border-radius: 15px !important;
-            box-shadow: 0 10px 35px rgba(0,0,0,.2) !important;
-            overflow: hidden;
-        }
-
-        .card-header {
-            color: white !important;
-            background: rgba(255,255,255,.045) !important;
-            border-bottom: 1px solid var(--border) !important;
-            font-weight: 700;
-        }
-
-        .card-body {
-            color: #e1e6fa;
-        }
-
-        .card-footer {
-            color: var(--muted) !important;
-            background: rgba(255,255,255,.035) !important;
-            border-top: 1px solid var(--border) !important;
-        }
-
-        /* BUTTONS */
-
-        .btn {
-            border-radius: 9px;
-            font-weight: 600;
-            transition: all .25s ease;
-        }
-
-        .btn-primary {
-            color: white !important;
-            border: none !important;
-            background: linear-gradient(110deg, #8535ff, #315eff) !important;
-            box-shadow: 0 4px 15px rgba(104,51,255,.2);
-        }
-
-        .btn-primary:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 0 22px rgba(132,44,255,.4);
-        }
-
-        .btn-success {
-            background: linear-gradient(110deg, #059669, #10b981) !important;
-            border: none !important;
-        }
-
-        .btn-danger {
-            background: linear-gradient(110deg, #dc2626, #ef4444) !important;
-            border: none !important;
-        }
-
-        .btn-warning {
-            background: linear-gradient(110deg, #d97706, #f59e0b) !important;
-            border: none !important;
-            color: white !important;
-        }
-
-        .btn-info {
-            background: linear-gradient(110deg, #0891b2, #2563eb) !important;
-            border: none !important;
-            color: white !important;
-        }
-
-        .btn-outline-primary {
-            color: #b88aff !important;
-            border-color: #8247e5 !important;
-        }
-
-        .btn-outline-primary:hover {
-            color: white !important;
-            background: #7530dc !important;
-        }
-
-        .btn-outline-secondary,
-        .btn-outline-dark {
-            color: #c3cce5 !important;
-            border-color: rgba(255,255,255,.2) !important;
-        }
-
-        .btn-outline-secondary:hover,
-        .btn-outline-dark:hover {
-            color: white !important;
-            background: rgba(255,255,255,.1) !important;
-        }
-
-        /* FORMS */
-
-        .form-label {
-            color: #e7eaff !important;
-            font-size: 13px;
-            font-weight: 600;
-            margin-bottom: 8px;
-        }
-
-        .form-control,
-        .form-select {
-            color: #f5f6ff !important;
-            background-color: #10182f !important;
-            border: 1px solid rgba(255,255,255,.12) !important;
-            border-radius: 9px !important;
-            padding: 11px 13px;
-            font-size: 13px;
-            transition: .25s;
-        }
-
-        .form-control:focus,
-        .form-select:focus {
-            border-color: #9251ff !important;
-            box-shadow: 0 0 0 3px rgba(132,44,255,.15) !important;
-            background-color: #141d39 !important;
-        }
-
-        .form-control::placeholder {
-            color: #7783a3 !important;
-        }
-
-        .form-select option {
-            color: white;
-            background: #11182e;
-        }
-
-        .form-control:disabled,
-        .form-select:disabled {
-            opacity: .65;
-        }
-
-        .form-check-input {
-            background-color: #19223d;
-            border-color: rgba(255,255,255,.3);
-        }
-
-        .form-check-input:checked {
-            background-color: #8535ff;
-            border-color: #8535ff;
-        }
-
-        .form-check-label {
-            color: #cbd4ec;
-            font-size: 13px;
-        }
-
-        .form-text {
-            color: #8793b2 !important;
-        }
-
-        /* TABLES */
-
-        .table {
-            --bs-table-bg: transparent;
-            --bs-table-color: #dce3f8;
-            --bs-table-border-color: rgba(255,255,255,.08);
-            color: #dce3f8 !important;
-            margin-bottom: 0;
-            vertical-align: middle;
-        }
-
-        .table thead th {
-            color: #e9eaff !important;
-            background: #19223d !important;
-            font-size: 12px;
-            font-weight: 700;
-            padding: 14px 12px;
-            white-space: nowrap;
-            border-color: rgba(255,255,255,.08) !important;
-        }
-
-        .table tbody td {
-            color: #cbd4ec !important;
-            background: transparent !important;
-            padding: 13px 12px;
-            font-size: 12px;
-            border-color: rgba(255,255,255,.07) !important;
-        }
-
-        .table tbody tr {
-            transition: .2s;
-        }
-
-        .table tbody tr:hover td {
-            background: rgba(132,44,255,.08) !important;
-        }
-
-        .table-striped > tbody > tr:nth-of-type(odd) > * {
-            background-color: rgba(255,255,255,.025) !important;
-            color: #dce3f8 !important;
-        }
-
-        /* BADGES */
-
-        .badge {
-            border-radius: 20px;
-            padding: 7px 11px;
-            font-size: 10px;
-            font-weight: 700;
-        }
-
-        .bg-primary {
-            background: #7135d9 !important;
-        }
-
-        .bg-success {
-            background: #087f62 !important;
-        }
-
-        .bg-danger {
-            background: #b92e47 !important;
-        }
-
-        .bg-warning {
-            background: #9a6812 !important;
-            color: white !important;
-        }
-
-        .bg-info {
-            background: #126c92 !important;
-        }
-
-        .bg-secondary {
-            background: #424e6b !important;
-        }
-
-        /* ALERTS */
-
-        .alert {
-            border-radius: 11px;
-            border: 1px solid var(--border);
-            font-size: 13px;
-        }
-
-        .alert-success {
-            color: #8ef0c7;
-            background: rgba(5,150,105,.13);
-            border-color: rgba(16,185,129,.25);
-        }
-
-        .alert-danger {
-            color: #ff9da9;
-            background: rgba(220,38,38,.13);
-            border-color: rgba(239,68,68,.25);
-        }
-
-        .alert-warning {
-            color: #ffd78a;
-            background: rgba(217,119,6,.13);
-            border-color: rgba(245,158,11,.25);
-        }
-
-        .alert-info {
-            color: #8bdcff;
-            background: rgba(8,145,178,.13);
-            border-color: rgba(56,189,248,.25);
-        }
-
-        /* TEXT COLORS */
-
-        .text-muted {
-            color: #929fbd !important;
-        }
-
-        .text-dark {
-            color: #f0f2ff !important;
-        }
-
-        .text-secondary {
-            color: #a3acc7 !important;
-        }
-
-        /* DROPDOWNS */
-
-        .dropdown-menu {
-            color: #e7eaff;
-            background: #141d37;
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            box-shadow: 0 12px 30px rgba(0,0,0,.35);
-        }
-
-        .dropdown-item {
-            color: #dce3f8;
-            font-size: 13px;
-        }
-
-        .dropdown-item:hover {
-            color: white;
-            background: rgba(132,44,255,.2);
-        }
-
-        /* PAGINATION */
-
-        .pagination .page-link {
-            color: #c8b2ff;
-            background: #151e38;
-            border-color: rgba(255,255,255,.1);
-        }
-
-        .pagination .page-item.active .page-link {
-            color: white;
-            background: #7530dc;
-            border-color: #7530dc;
-        }
-
-        /* MODALS */
-
-        .modal-content {
-            color: white;
-            background: #121a33;
-            border: 1px solid var(--border);
-            border-radius: 15px;
-        }
-
-        .modal-header,
-        .modal-footer {
-            border-color: var(--border);
-        }
-
-        .modal-title {
-            color: white;
-            font-weight: 700;
-        }
-
-        .btn-close {
-            filter: invert(1);
-        }
-
-        /* LINKS */
-
-        a {
-            transition: .2s ease;
-        }
-
-        /* RESPONSIVE */
-
-        @media(max-width: 768px) {
-
-            .navbar {
-                padding: 12px 15px !important;
-            }
-
-            main.container-fluid {
-                padding: 18px 12px !important;
-            }
-
-            .navbar .d-flex {
-                flex-wrap: wrap;
-            }
-
-            .navbar .ms-auto {
-                margin-top: 12px;
-                justify-content: flex-start;
-            }
-
-        }
-
-    </style>
     {% block extra_css %}{% endblock %}
-
 </head>
 
 <body>
+{% if request.user.is_authenticated %}
+    {% with url_name=request.resolver_match.url_name %}
+    <div class="sd-backdrop" id="sdBackdrop" onclick="toggleSidebar(false)"></div>
 
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark px-3 shadow-sm">
+    <div class="sd-shell" id="sdShell">
+        <script>
+            try {
+                if (window.innerWidth >= 992 && localStorage.getItem('sd_sidebar_collapsed') === '1') {
+                    document.getElementById('sdShell').classList.add('sidebar-collapsed');
+                }
+            } catch {}
+        </script>
+        <!-- Left Sidebar -->
+        <aside class="sd-sidebar" id="sdSidebar" aria-label="Primary navigation">
+            <a class="sd-brand" href="{% url 'dashboard' %}">
+                <span class="d-inline-flex align-items-center justify-content-center rounded-3 p-1"
+                      style="background: #f3f7f4; width: 34px; height: 34px; flex-shrink: 0;">
+                    <img src="{% static 'img/Servicedesk.png' %}"
+                         alt="ServiceDesk"
+                         style="width: 24px; height: 24px; object-fit: contain;">
+                </span>
+                <span>ServiceDesk</span>
+            </a>
 
-        <div class="container-fluid">
-
-            <div class="d-flex align-items-center gap-3">
-
-                <a class="navbar-brand fw-bold mb-0" href="{% url 'dashboard' %}">
-                    <i class="bi bi-headset me-2"></i>ServiceDesk
+            <div class="sd-nav-section">
+                <a href="{% url 'dashboard' %}"
+                   class="sd-nav-link {% if url_name == 'dashboard' %}active{% endif %}">
+                    <i class="bi bi-grid"></i>
+                    <span>Dashboard</span>
                 </a>
 
-                {% if request.user.is_authenticated %}
-
-                    <div class="d-flex align-items-center gap-2">
-
-                        <a href="{% url 'dashboard' %}" class="btn btn-outline-light btn-sm px-3">
-                            <i class="bi bi-speedometer2 me-1"></i>
-                            Dashboard
-                        </a>
-
-                        {% if user.role == "SUPER_ADMIN" or user.role == "COMPANY_ADMIN" or user.role == "MANAGER" %}
-
-                            <a href="{% url 'home' %}" class="btn btn-outline-light btn-sm px-3">
-                                <i class="bi bi-buildings me-1"></i>
-                                Home
-                            </a>
-
-                        {% endif %}
-
-                    </div>
-
-                </div>
-
-                <div class="d-flex align-items-center gap-3 ms-auto">
-
-                    <span class="badge bg-primary">
-                        {{ request.user.role }}
+                <a href="{% url 'view_assigned_tickets' %}"
+                   class="sd-nav-link {% if url_name == 'view_assigned_tickets' or url_name == 'view_ticket' or url_name == 'assign_to_agents' or url_name == 'ticket_comment' %}active{% endif %}">
+                    <i class="bi bi-ticket-perforated"></i>
+                    <span>
+                        {% if request.user.role == 'CUSTOMER' %}My Tickets{% elif request.user.role == 'AGENT' %}Assigned Tickets{% else %}Tickets{% endif %}
                     </span>
+                </a>
 
-                    <span class="text-light">
-                        {{ request.user.get_full_name }}
-                    </span>
-
-                    <a href="{% url 'logout' %}" class="btn btn-outline-light btn-sm px-3">
-                        <i class="bi bi-box-arrow-right me-1"></i>
-                        Logout
-                    </a>
-
-                </div>
-
+                {% if request.user.role != 'SUPER_ADMIN' %}
+                <a href="{% url 'create_tickets' %}"
+                   class="sd-nav-link {% if url_name == 'create_tickets' %}active{% endif %}">
+                    <i class="bi bi-plus-square"></i>
+                    <span>New Ticket</span>
+                </a>
                 {% endif %}
 
+                {% if request.user.role in 'SUPER_ADMIN,COMPANY_ADMIN,MANAGER' %}
+                <div class="sd-nav-divider"></div>
+
+                <a href="{% url 'home' %}"
+                   class="sd-nav-link {% if url_name == 'home' or url_name == 'add_company' or url_name == 'update_company' or url_name == 'add_department' or url_name == 'update_department' or url_name == 'add_view_teams' or url_name == 'add_team_member' %}active{% endif %}">
+                    <i class="bi bi-buildings"></i>
+                    <span>Organizations</span>
+                </a>
+
+                {% if request.user.role != 'SUPER_ADMIN' and request.user.company %}
+                <a href="{% url 'view_ticket_categories' request.user.company.id %}"
+                   class="sd-nav-link {% if url_name == 'view_ticket_categories' or url_name == 'add_ticket_category' %}active{% endif %}">
+                    <i class="bi bi-tags"></i>
+                    <span>Categories</span>
+                </a>
+                {% endif %}
+
+                <a href="{% url 'sign_up' %}"
+                   class="sd-nav-link {% if url_name == 'sign_up' %}active{% endif %}">
+                    <i class="bi bi-person-plus"></i>
+                    <span>{% if request.user.role == 'SUPER_ADMIN' %}Add Company Admin{% else %}Add User{% endif %}</span>
+                </a>
+
+                <a href="{% url 'analytics_report' %}"
+                   class="sd-nav-link {% if url_name == 'analytics_report' %}active{% endif %}">
+                    <i class="bi bi-bar-chart-line"></i>
+                    <span>Analytics</span>
+                </a>
+                {% elif request.user.role == 'AGENT' and request.user.company %}
+                <a href="{% url 'view_ticket_categories' request.user.company.id %}"
+                   class="sd-nav-link {% if url_name == 'view_ticket_categories' %}active{% endif %}">
+                    <i class="bi bi-tags"></i>
+                    <span>Categories</span>
+                </a>
+                {% endif %}
             </div>
 
+            <div class="sd-sidebar-footer">
+                <div class="sd-user-box">
+                    <span class="sd-avatar">
+                        {{ request.user.first_name|slice:":1"|upper }}{{ request.user.last_name|slice:":1"|upper }}
+                    </span>
+                    <div class="overflow-hidden">
+                        <div class="sd-user-name text-truncate">{{ request.user.get_full_name }}</div>
+                        <div class="sd-user-role text-truncate">{{ request.user.get_role_display }}</div>
+                    </div>
+                </div>
+                <a href="{% url 'logout' %}" class="btn btn-outline-light btn-sm w-100 fw-semibold">
+                    <i class="bi bi-box-arrow-right me-1"></i>
+                    Sign Out
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <div class="sd-main">
+            <header class="sd-topbar">
+                <div class="d-flex align-items-center gap-3">
+                    <button type="button"
+                            class="btn sd-menu-btn"
+                            id="sdSidebarToggle"
+                            onclick="toggleSidebar()"
+                            aria-label="Toggle navigation sidebar"
+                            aria-controls="sdSidebar"
+                            aria-expanded="true">
+                        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none">
+                            <rect x="2" y="3.25" width="14" height="2.4" rx="1.2" fill="currentColor"></rect>
+                            <rect x="2" y="7.8" width="14" height="2.4" rx="1.2" fill="currentColor"></rect>
+                            <rect x="2" y="12.35" width="14" height="2.4" rx="1.2" fill="currentColor"></rect>
+                        </svg>
+                    </button>
+
+                    <div class="sd-org-chip">
+                        <i class="bi bi-building"></i>
+                        <span>{% if request.user.company %}{{ request.user.company.name }}{% else %}System Admin{% endif %}</span>
+                    </div>
+                </div>
+
+                <div class="d-flex align-items-center gap-2">
+                    <!-- Real-Time Notification Bell -->
+                    <div class="dropdown">
+                        <button type="button"
+                                class="btn sd-bell-btn position-relative"
+                                id="sdNotifToggle"
+                                data-bs-toggle="dropdown"
+                                data-bs-auto-close="outside"
+                                aria-expanded="false"
+                                aria-label="Notifications">
+                            <i class="bi bi-bell"></i>
+                            <span class="sd-notif-badge d-none" id="sdNotifBadge">0</span>
+                        </button>
+
+                        <div class="dropdown-menu dropdown-menu-end sd-notif-menu p-0" aria-labelledby="sdNotifToggle">
+                            <div class="d-flex justify-content-between align-items-center px-3 py-2 border-bottom">
+                                <span class="fw-bold small text-dark">Notifications</span>
+                                <button type="button"
+                                        class="btn btn-link btn-sm text-decoration-none p-0 fw-semibold"
+                                        id="sdMarkAllRead"
+                                        style="color: #1b4332; font-size: 0.78rem;">
+                                    Mark all read
+                                </button>
+                            </div>
+                            <div id="sdNotifList" class="sd-notif-list">
+                                <div class="text-center text-secondary small py-4 px-3">
+                                    No notifications yet.
+                                </div>
+                            </div>
+                            <div class="px-3 py-2 border-top bg-light d-flex justify-content-between align-items-center">
+                                <span class="text-secondary" style="font-size: 0.72rem;" id="sdDesktopStatus">Desktop alerts</span>
+                                <button type="button"
+                                        class="btn btn-outline-secondary btn-sm py-0 px-2 fw-semibold"
+                                        id="sdEnableDesktopAlerts"
+                                        style="font-size: 0.72rem;">
+                                    Enable
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    {% if request.user.role != 'SUPER_ADMIN' %}
+                    <a href="{% url 'create_tickets' %}" class="btn btn-primary btn-sm fw-semibold px-3 py-2">
+                        <i class="bi bi-plus-lg me-1"></i>
+                        Create Ticket
+                    </a>
+                    {% else %}
+                    <a href="{% url 'add_company' %}" class="btn btn-primary btn-sm fw-semibold px-3 py-2">
+                        <i class="bi bi-plus-lg me-1"></i>
+                        Add Organization
+                    </a>
+                    {% endif %}
+                </div>
+            </header>
+
+            <main class="sd-content">
+                {% block content %}{% endblock %}
+            </main>
+
+            <footer class="sd-workspace-footer d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <span>&copy; {% now "Y" %} ServiceDesk &mdash; IT Service Management</span>
+                <span class="d-flex gap-3">
+                    {% if email %}<span><i class="bi bi-envelope me-1"></i>{{ email }}</span>{% endif %}
+                    {% if mob %}<span><i class="bi bi-telephone me-1"></i>{{ mob }}</span>{% endif %}
+                </span>
+            </footer>
+        </div>
+    </div>
+    {% endwith %}
+
+    <!-- Live Toast Container -->
+    <div class="toast-container position-fixed bottom-0 end-0 p-3"
+         id="sdToastContainer"
+         role="region"
+         aria-label="Notifications"
+         aria-live="polite"
+         style="z-index: 1080;"></div>
+
+    <script>
+        function syncSidebarAccessibility() {
+            const shell = document.getElementById('sdShell');
+            const sidebar = document.getElementById('sdSidebar');
+            const toggleBtn = document.getElementById('sdSidebarToggle');
+            if (!shell || !sidebar || !toggleBtn) return;
+
+            const isDesktop = window.innerWidth >= 992;
+            const isOpen = isDesktop
+                ? !shell.classList.contains('sidebar-collapsed')
+                : sidebar.classList.contains('open');
+
+            toggleBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+            sidebar.inert = !isOpen;
+        }
+
+        function toggleSidebar(forceOpen) {
+            const shell = document.getElementById('sdShell');
+            const sidebar = document.getElementById('sdSidebar');
+            const backdrop = document.getElementById('sdBackdrop');
+            const toggleBtn = document.getElementById('sdSidebarToggle');
+            if (!shell || !sidebar || !backdrop) return;
+
+            if (window.innerWidth >= 992) {
+                const nextCollapsed = typeof forceOpen === 'boolean'
+                    ? !forceOpen
+                    : !shell.classList.contains('sidebar-collapsed');
+                shell.classList.toggle('sidebar-collapsed', nextCollapsed);
+                try {
+                    localStorage.setItem('sd_sidebar_collapsed', nextCollapsed ? '1' : '0');
+                } catch {}
+            } else {
+                const nextOpen = typeof forceOpen === 'boolean'
+                    ? forceOpen
+                    : !sidebar.classList.contains('open');
+                sidebar.classList.toggle('open', nextOpen);
+                backdrop.classList.toggle('show', nextOpen);
+                if (!nextOpen && toggleBtn) toggleBtn.focus();
+            }
+            syncSidebarAccessibility();
+        }
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key !== 'Escape' || window.innerWidth >= 992) return;
+            const sidebar = document.getElementById('sdSidebar');
+            if (sidebar && sidebar.classList.contains('open')) {
+                toggleSidebar(false);
+            }
+        });
+
+        window.addEventListener('resize', syncSidebarAccessibility);
+        syncSidebarAccessibility();
+
+        (function initRealTimeNotifications() {
+            const feedUrl = "{% url 'notifications_feed' %}";
+            const readAllUrl = "{% url 'mark_all_notifications_read' %}";
+            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+
+            const badgeEl = document.getElementById('sdNotifBadge');
+            const listEl = document.getElementById('sdNotifList');
+            const markAllBtn = document.getElementById('sdMarkAllRead');
+            const desktopBtn = document.getElementById('sdEnableDesktopAlerts');
+            const desktopStatus = document.getElementById('sdDesktopStatus');
+            const toastContainer = document.getElementById('sdToastContainer');
+            if (!badgeEl || !listEl) return;
+
+            let knownTopId = null;
+            let initialized = false;
+            let swRegistration = null;
+
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('/sw.js', { scope: '/' })
+                    .then((reg) => { swRegistration = reg; })
+                    .catch(() => {});
+            }
+
+            function syncDesktopButton() {
+                if (!desktopBtn || !desktopStatus) return;
+                if (!('Notification' in window)) {
+                    desktopStatus.textContent = 'Desktop alerts unsupported';
+                    desktopBtn.classList.add('d-none');
+                    return;
+                }
+                const perm = Notification.permission;
+                if (perm === 'granted') {
+                    desktopStatus.textContent = 'Desktop alerts active';
+                    desktopBtn.textContent = 'On';
+                    desktopBtn.disabled = true;
+                } else if (perm === 'denied') {
+                    desktopStatus.textContent = 'Blocked in browser';
+                    desktopBtn.classList.add('d-none');
+                } else {
+                    desktopStatus.textContent = 'Desktop notifications';
+                    desktopBtn.textContent = 'Enable';
+                    desktopBtn.disabled = false;
+                }
+            }
+
+            if (desktopBtn && 'Notification' in window) {
+                desktopBtn.addEventListener('click', () => {
+                    Notification.requestPermission().then(() => syncDesktopButton());
+                });
+            }
+            syncDesktopButton();
+
+            function postJson(url) {
+                return fetch(url, {
+                    method: 'POST',
+                    headers: { 'X-CSRFToken': csrfToken },
+                    credentials: 'same-origin'
+                });
+            }
+
+            function showOsNotification(item) {
+                if (!('Notification' in window) || Notification.permission !== 'granted') return;
+                const opts = {
+                    body: item.message,
+                    icon: '/static/img/Servicedesk.png',
+                    tag: 'sd-notif-' + item.id,
+                    data: { url: item.ticket_url }
+                };
+                if (swRegistration && typeof swRegistration.showNotification === 'function') {
+                    swRegistration.showNotification(item.title, opts).catch(() => {});
+                    return;
+                }
+                try {
+                    const n = new Notification(item.title, opts);
+                    n.onclick = () => {
+                        window.focus();
+                        window.location.href = item.ticket_url;
+                    };
+                } catch {}
+            }
+
+            function showToast(item) {
+                if (!toastContainer || typeof bootstrap === 'undefined') return;
+                const toastEl = document.createElement('div');
+                toastEl.className = 'toast sd-live-toast border-0 shadow';
+                toastEl.setAttribute('role', 'status');
+
+                const header = document.createElement('div');
+                header.className = 'toast-header bg-white border-bottom';
+                const dot = document.createElement('span');
+                dot.className = 'rounded-circle me-2';
+                dot.style.cssText = 'width:8px;height:8px;background:#1b4332;display:inline-block;';
+                const title = document.createElement('strong');
+                title.className = 'me-auto text-dark';
+                title.textContent = item.title;
+                const time = document.createElement('small');
+                time.className = 'text-secondary';
+                time.textContent = 'Just now';
+                const closeBtn = document.createElement('button');
+                closeBtn.type = 'button';
+                closeBtn.className = 'btn-close';
+                closeBtn.setAttribute('aria-label', 'Close notification');
+                closeBtn.setAttribute('data-bs-dismiss', 'toast');
+                header.append(dot, title, time, closeBtn);
+
+                const body = document.createElement('a');
+                body.href = item.ticket_url;
+                body.className = 'toast-body d-block text-decoration-none text-secondary small';
+                body.textContent = item.message;
+
+                toastEl.append(header, body);
+                toastContainer.appendChild(toastEl);
+                const toast = new bootstrap.Toast(toastEl, { delay: 6000 });
+                toastEl.addEventListener('hidden.bs.toast', () => toastEl.remove());
+                toast.show();
+            }
+
+            function renderFeed(data) {
+                const count = Number(data.unread_count || 0);
+                badgeEl.textContent = count > 99 ? '99+' : String(count);
+                badgeEl.classList.toggle('d-none', count === 0);
+
+                const items = Array.isArray(data.notifications) ? data.notifications : [];
+                listEl.replaceChildren();
+                if (items.length === 0) {
+                    const empty = document.createElement('div');
+                    empty.className = 'text-center text-secondary small py-4 px-3';
+                    empty.textContent = 'You are all caught up.';
+                    listEl.appendChild(empty);
+                    return;
+                }
+
+                for (const item of items) {
+                    const row = document.createElement('a');
+                    row.href = item.ticket_url;
+                    row.className = 'sd-notif-item ' + (item.is_read ? '' : 'unread');
+
+                    const top = document.createElement('div');
+                    top.className = 'd-flex justify-content-between align-items-center gap-2';
+                    const title = document.createElement('span');
+                    title.className = 'fw-semibold text-dark small text-truncate';
+                    title.textContent = item.title;
+                    const age = document.createElement('span');
+                    age.className = 'text-secondary flex-shrink-0';
+                    age.style.fontSize = '0.7rem';
+                    age.textContent = item.time_ago;
+                    top.append(title, age);
+
+                    const msg = document.createElement('div');
+                    msg.className = 'text-secondary small text-truncate mt-1';
+                    msg.textContent = item.message;
+
+                    row.append(top, msg);
+                    row.addEventListener('click', (e) => {
+                        if (!item.is_read) {
+                            e.preventDefault();
+                            postJson(`/tickets/notifications/${item.id}/read/`).finally(() => {
+                                window.location.href = item.ticket_url;
+                            });
+                        }
+                    });
+                    listEl.appendChild(row);
+                }
+
+                const newestUnread = items.find((x) => !x.is_read);
+                if (initialized && newestUnread && newestUnread.id !== knownTopId) {
+                    showToast(newestUnread);
+                    showOsNotification(newestUnread);
+                }
+                if (items.length > 0) {
+                    knownTopId = items[0].id;
+                }
+                initialized = true;
+            }
+
+            function poll() {
+                const desktopGranted = 'Notification' in window && Notification.permission === 'granted';
+                if (document.hidden && !desktopGranted) return;
+                fetch(feedUrl, { credentials: 'same-origin' })
+                    .then((res) => (res.ok ? res.json() : null))
+                    .then((data) => {
+                        if (data) renderFeed(data);
+                    })
+                    .catch(() => {});
+            }
+
+            if (markAllBtn) {
+                markAllBtn.addEventListener('click', () => {
+                    postJson(readAllUrl).then(() => poll());
+                });
+            }
+
+            document.addEventListener('visibilitychange', () => {
+                if (!document.hidden) poll();
+            });
+
+            poll();
+            setInterval(poll, 5000);
+        })();
+    </script>
+{% else %}
+    <nav class="navbar navbar-dark sd-public-nav">
+        <div class="container">
+            <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="{% url 'landing_page' %}">
+                <img src="{% static 'img/Servicedesk.png' %}"
+                     alt="ServiceDesk"
+                     class="rounded-3 bg-white p-1"
+                     style="width: 34px; height: 34px; object-fit: contain;">
+                <span>ServiceDesk</span>
+            </a>
+            <a href="{% url 'login' %}" class="btn btn-outline-light btn-sm fw-semibold px-3">
+                <i class="bi bi-box-arrow-in-right me-1"></i>
+                Sign In
+            </a>
+        </div>
     </nav>
 
-
-    <main class="container-fluid py-4">
-
-        {% block content %}
-        {% endblock %}
-
+    <main class="container py-4">
+        {% block unauth_content %}{% endblock %}
     </main>
+{% endif %}
 
-
-
-     <footer class="bg-dark text-white mt-5 border-top border-secondary">
-
-        <div class="container py-5">
-            <div class="row g-4">
-
-                <div class="col-lg-3 col-md-6">
-                    <a class="navbar-brand fw-bold fs-3 text-white text-decoration-none" href="{% url 'landing_page' %}">
-                        <i class="bi bi-headset me-2 text-primary"></i>
-                        ServiceDesk
-                    </a>
-
-                    <p class="text-white-50 mt-3 lh-lg">
-                        We are <strong class="text-white">ServiceDesk</strong>,
-                        a web-based IT Service Management (ITSM) platform
-                        designed to streamline organizational support operations,
-                        manage service requests, track technical issues, and
-                        improve communication between customers, support agents,
-                        managers, and administrators.
-                    </p>
-
-                </div>
-
-                <div class="col-lg-4 col-md-6">
-                    <h5 class="fw-bold mb-3">Get In Touch!</h5>
-                    <div class="d-flex gap-3 mb-3">
-                        <i class="bi bi-geo-alt-fill text-primary fs-5"></i>
-                        <p class="text-white-50 mb-0">{{ add }}</p>
-                    </div>
-                    <div class="d-flex gap-3 mb-3">
-                        <i class="bi bi-telephone-fill text-primary fs-5"></i>
-                        <p class="text-white-50 mb-0">{{ mob }}</p>
-                    </div>
-
-                    <div class="d-flex gap-3 mb-3">
-                        <i class="bi bi-envelope-fill text-primary fs-5"></i>
-                        <p class="text-white-50 mb-0">{{ email }}</p>
-                    </div>
-
-                </div>
-
-                <div class="col-lg-2 col-md-6">
-                    <h5 class="fw-bold mb-3">Quick Links</h5>
-                    <ul class="list-unstyled">
-                        <li class="mb-3">
-                            <a href="{% url 'dashboard' %}"
-                            class="text-decoration-none text-white-50">
-                                Dashboard
-                            </a>
-                        </li>
-
-                        <li class="mb-3">
-                            <a href="{% url 'home' %}"
-                            class="text-decoration-none text-white-50">
-                                Organizations
-                            </a>
-                        </li>
-
-                        <li class="mb-3">
-                            <a href="{% url 'create_tickets' %}"
-                            class="text-decoration-none text-white-50">
-                                Create Ticket
-                            </a>
-                        </li>
-
-                        <li class="mb-3">
-                            <a href="{% url 'view_assigned_tickets' %}"
-                            class="text-decoration-none text-white-50">
-                                Assigned Tickets
-                            </a>
-                        </li>
-
-                    </ul>
-
-                </div>
-
-                <div class="col-lg-3 col-md-6">
-                    <h5 class="fw-bold mb-3">Follow Us</h5>
-                    <div class="d-flex gap-3">
-
-                        {% if social.facebook %}
-                        <a href="{{ social.facebook }}"
-                        target="_blank" rel="noopener noreferrer"
-                        class="text-primary fs-4">
-                            <i class="bi bi-facebook"></i>
-                        </a>
-                        {% endif %}
-
-                        {% if social.instagram %}
-                        <a href="{{ social.instagram }}"
-                        target="_blank" rel="noopener noreferrer"
-                        class="text-primary fs-4">
-                            <i class="bi bi-instagram"></i>
-                        </a>
-                        {% endif %}
-
-                        {% if social.twitter %}
-                        <a href="{{ social.twitter }}"
-                        target="_blank" rel="noopener noreferrer"
-                        class="text-primary fs-4">
-                            <i class="bi bi-twitter-x"></i>
-                        </a>
-                        {% endif %}
-
-                        {% if social.youtube %}
-                        <a href="{{ social.youtube }}"
-                        target="_blank" rel="noopener noreferrer"
-                        class="text-primary fs-4">
-                            <i class="bi bi-youtube"></i>
-                        </a>
-                        {% endif %}
-                    </div>
-                </div>
-            </div>
-
-            <hr class="border-secondary my-4">
-            <div class="text-center text-white-50">
-                <small>
-                    © {% now "Y" %} ServiceDesk. All Rights Reserved.
-                </small>
-            </div>
-
-        </div>
-
-    </footer>
-
-
-
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

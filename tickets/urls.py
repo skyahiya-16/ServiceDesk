@@ -18,4 +18,9 @@ urlpatterns = [
     path("download_attachment/<int:id>",download_attachment,name="download_attachment"),
 
     path("ticket_comment/<int:id>",ticket_comment,name="ticket_comment"),
+    path("escalate_ticket/<int:id>",escalate_ticket,name="escalate_ticket"),
+
+    path("notifications/feed/",notifications_feed,name="notifications_feed"),
+    path("notifications/<int:id>/read/",mark_notification_read,name="mark_notification_read"),
+    path("notifications/read-all/",mark_all_notifications_read,name="mark_all_notifications_read"),
 ]

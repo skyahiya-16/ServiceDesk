@@ -1,285 +1,259 @@
-
 {% extends "base.html" %}
-{% block title %}View Assigned Tickets | ServiceDesk{% endblock %}
+{% block title %}Tickets | ServiceDesk{% endblock %}
+
 {% block content %}
+<div class="container-fluid px-0">
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show rounded-3 mb-3" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
 
-<div class="container-fluid py-4">
-
-    <!-- Page Heading -->
-    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
-        <div>
-            {% if user.role == "SUPER_ADMIN" %}
-            <h3 class="fw-bold mb-2">
-                <i class="bi bi-ticket-detailed-fill text-primary me-2"></i>
-                Ticket Details Of All Organizations
-            </h3>
-
-            {% elif user.role in "COMPANY_ADMIN,MANAGER" %}
-            <h3 class="fw-bold mb-2">
-                <i class="bi bi-ticket-detailed-fill text-primary me-2"></i>
-                Ticket Details Of {{user.company.name}}
-            </h3>
-
-            {% elif user.role == "AGENT" %}
-            <h3 class="fw-bold mb-2">
-                <i class="bi bi-ticket-detailed-fill text-primary me-2"></i>
-                Tickets Assigned To You
-            </h3>
-
-             
-            {% else %}
-            <h3 class="fw-bold mb-2">
-                <i class="bi bi-ticket-detailed-fill text-primary me-2"></i>
-                Tickets Raised By You
-            </h3>
-
-            {% endif %}
-
-
-
-            <p class="text-muted mb-0">
-                View and manage all assigned support tickets.
-            </p>
-        </div>
-
-        <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary fw-semibold">
-            <i class="bi bi-arrow-left me-2"></i>
-            Back to Dashboard
-        </a>
-    </div>
-
-    <!-- Tickets Card -->
-    <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
-
-        <!-- Card Header -->
-        <div class="card-header bg-primary text-white border-0 p-3 p-md-4">
-            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
-
+    <!-- Unified Queue Card (Title + Filters + Table in one clean frame) -->
+    <div class="card border-0 overflow-hidden">
+        <!-- Toolbar Header -->
+        <div class="card-header bg-white px-4 py-3">
+            <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
                 <div>
-                    <h5 class="fw-bold mb-1">
-                        <i class="bi bi-list-check me-2"></i>
-                        All Assigned Tickets
-                    </h5>
-
-                    <small class="text-white-50">
-                        Organization: {{ context.company.name }}
-                    </small>
+                    <div class="d-flex align-items-center gap-2">
+                        <h5 class="fw-bold text-dark mb-0">
+                            {% if user.role == "SUPER_ADMIN" %}All Tickets
+                            {% elif user.role == "AGENT" %}Assigned Tickets
+                            {% elif user.role == "CUSTOMER" %}My Tickets
+                            {% else %}Support Tickets{% endif %}
+                        </h5>
+                        <span class="sd-tag" id="visibleTicketCount">{{ tickets|length }}</span>
+                    </div>
                 </div>
 
-                <span class="badge bg-white text-primary rounded-pill px-3 py-2">
-                    <i class="bi bi-ticket-perforated me-1"></i>
-                    {{ tickets|length }} Tickets
-                </span>
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <div class="d-flex flex-wrap gap-1" id="statusFilterBar">
+                        <button type="button" class="sd-tab-btn active" data-status="ALL">All</button>
+                        <button type="button" class="sd-tab-btn" data-status="OPEN">Open</button>
+                        <button type="button" class="sd-tab-btn" data-status="ASSIGNED">Assigned</button>
+                        <button type="button" class="sd-tab-btn" data-status="IN_PROGRESS">In Progress</button>
+                        <button type="button" class="sd-tab-btn" data-status="PENDING">Pending</button>
+                        <button type="button" class="sd-tab-btn" data-status="RESOLVED">Resolved</button>
+                        <button type="button" class="sd-tab-btn" data-status="CLOSED">Closed</button>
+                        <button type="button" class="sd-tab-btn" data-status="ESCALATED">Escalated</button>
+                    </div>
 
+                    <input type="search"
+                           id="ticketSearchInput"
+                           class="form-control form-control-sm"
+                           style="width: 210px;"
+                           placeholder="Search tickets...">
+                </div>
             </div>
         </div>
 
         <!-- Table -->
         <div class="card-body p-0">
             <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
-                    <thead class="table-light">
+                <table class="table table-hover align-middle mb-0" id="ticketsTable">
+                    <thead>
                         <tr>
-                            <th class="text-center py-3">Sr. No.</th>
-                            <th class="text-center py-3">Ticket Number</th>
-                            <th class="text-center py-3">Customer Name</th>
-                            <th class="text-center py-3">Department</th>
-                            <th class="text-center py-3">Category</th>
-                            <th class="text-center py-3">Priority</th>
-                            <th class="text-center py-3">Status</th>
-
-                            {% if user.role != "AGENT" and user.role != "CUSTOMER" %}
-                                <th class="text-center py-3">Assigned Agent</th>
+                            <th class="ps-4">Ticket</th>
+                            <th>Subject</th>
+                            {% if user.role != "CUSTOMER" %}
+                                <th>Customer</th>
                             {% endif %}
-                            <th class="text-center py-3">Actions</th>
+                            <th>Department</th>
+                            <th>Category</th>
+                            <th>Priority</th>
+                            <th>Status</th>
+                            {% if user.role != "AGENT" and user.role != "CUSTOMER" %}
+                                <th>Agent</th>
+                            {% endif %}
+                            <th class="text-end pe-4">Actions</th>
                         </tr>
                     </thead>
 
                     <tbody>
-
                         {% for i in tickets %}
-                        <tr>
-                            <!-- Serial Number -->
-                            <td class="text-center fw-semibold">
-                                {{ forloop.counter }}
-                            </td>
-                            <!-- Ticket Number -->
-                            <td class="fw-bold text-primary text-nowrap text-center">
-                                <i class="bi bi-ticket-perforated me-1"></i>
-                                {{ i.ticket_number }}
-                            </td>
-
-                            <!-- Customer -->
-                            <td class="text-nowrap text-center">
-                                <i class="bi bi-person-circle text-muted me-2"></i>
-                                {{ i.customer_id.first_name }}
-                                {{ i.customer_id.last_name }}
-                            </td>
-
-                            <!-- Department -->
-                            <td class="text-center">
-
-                                {% if i.department_id %}
-                                    <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-2">
-                                        <i class="bi bi-building me-1"></i>
-                                        {{ i.department_id.name }}
-                                    </span>
-                                {% else %}
-                                    <span class="badge bg-secondary-subtle text-secondary rounded-pill px-3 py-2">
-                                        <i class="bi bi-dash-circle me-1"></i>
-                                        Not Assigned Yet
-                                    </span>
+                        <tr class="ticket-row"
+                            data-status="{{ i.status }}"
+                            data-escalated="{% if i.is_escalated %}1{% else %}0{% endif %}"
+                            data-search="{{ i.ticket_number|lower }} {{ i.subject|lower }} {{ i.customer_id.first_name|lower }} {{ i.customer_id.last_name|lower }} {{ i.category_id.name|lower }} {% if i.department_id %}{{ i.department_id.name|lower }}{% endif %} {% if i.assigned_agent_id %}{{ i.assigned_agent_id.first_name|lower }} {{ i.assigned_agent_id.last_name|lower }}{% endif %}">
+                            <td class="ps-4 fw-semibold text-nowrap">
+                                <a href="{% url 'view_ticket' i.id %}" class="text-decoration-none text-primary">
+                                    {{ i.ticket_number }}
+                                </a>
+                                {% if i.is_escalated %}
+                                    <span class="sd-tag text-danger ms-1" style="font-size: 0.68rem;">L{{ i.escalation_level }}</span>
                                 {% endif %}
-
                             </td>
 
-                            <!-- Category -->
-                            <td class="text-center">
-                                <span class="badge bg-info-subtle text-info rounded-pill px-3 py-2">
-                                    <i class="bi bi-tags me-1"></i>
-                                    {{ i.category_id.name }}
-                                </span>
+                            <td style="max-width: 240px;">
+                                <div class="text-truncate text-dark">{{ i.subject }}</div>
                             </td>
 
-                            <!-- Priority -->
-                            <td class="text-center">
-
-                                {% if i.priority == "URGENT" %}
-                                    <span class="badge bg-danger-subtle text-danger rounded-pill px-3 py-2">
-                                        <i class="bi bi-exclamation-triangle me-1"></i>
-                                        {{ i.get_priority_display }}
-                                    </span>
-                                {% elif i.priority == "HIGH" %}
-                                    <span class="badge bg-warning-subtle text-warning-emphasis rounded-pill px-3 py-2">
-                                        <i class="bi bi-arrow-up-circle me-1"></i>
-                                        {{ i.get_priority_display }}
-                                    </span>
-                                {% elif i.priority == "MEDIUM" %}
-                                    <span class="badge bg-info-subtle text-info rounded-pill px-3 py-2">
-                                        {{ i.get_priority_display }}
-                                    </span>
-                                {% else %}
-                                    <span class="badge bg-success-subtle text-success rounded-pill px-3 py-2">
-                                        {{ i.get_priority_display }}
-                                    </span>
-                                {% endif %}
-
-                            </td>
-
-                            <!-- Status -->
-                            <td class="text-center">
-
-                                {% if i.status == "OPEN" %}
-                                    <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-2">
-                                        {{ i.status }}
-                                    </span>
-
-                                {% elif i.status == "IN_PROGRESS" %}
-                                    <span class="badge bg-info-subtle text-info rounded-pill px-3 py-2">
-                                        {{ i.status }}
-                                    </span>
-
-                                {% elif i.status == "RESOLVED" or i.status == "CLOSED" %}
-                                    <span class="badge bg-success-subtle text-success rounded-pill px-3 py-2">
-                                        {{ i.status }}
-                                    </span>
-
-                                {% elif i.status == "ASSIGNED" %}
-                                <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-2">
-                                    {{ i.status }}
-                                </span>
-
-                                {% else %}
-                                    <span class="badge bg-secondary-subtle text-secondary rounded-pill px-3 py-2">
-                                        {{ i.status }}
-                                    </span>
-                                {% endif %}
-
-                            </td>
-
-                            <!-- Assigned Agent -->
-                            {% if user.role != "AGENT" and user.role != "CUSTOMER" %}
-                            <td class="text-nowrap text-center">
-
-                                {% if i.assigned_agent_id %}
-                                    <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-2">
-                                        <i class="bi bi-person-circle me-1"></i>
-                                        {{ i.assigned_agent_id.first_name }}
-                                        {{ i.assigned_agent_id.last_name }}
-                                    </span>
-                                {% else %}
-                                    <span class="badge bg-secondary-subtle text-secondary rounded-pill px-3 py-2">
-                                        <i class="bi bi-person-x me-1"></i>
-                                        Not Assigned Yet
-                                    </span>
-                                {% endif %}
-
+                            {% if user.role != "CUSTOMER" %}
+                            <td class="text-nowrap">
+                                {{ i.customer_id.first_name }} {{ i.customer_id.last_name }}
                             </td>
                             {% endif %}
 
-                            <!-- Actions -->
-                            <td class="text-center text-nowrap">
-
-                                <a href="{% url 'view_ticket' i.id %}"
-                                    class="btn btn-sm btn-outline-primary mb-1">
-                                    <i class="bi bi-eye me-1"></i> View
-                                </a>
-
-                                {% if user.role == "COMPANY_ADMIN" or user.role == "MANAGER" %}
-                                    <a href="{% url 'assign_to_agents' i.id %}"
-                                        class="btn btn-sm btn-primary mb-1">
-                                        <i class="bi bi-person-plus me-1"></i> Assign
-                                    </a>
+                            <td class="text-nowrap">
+                                {% if i.department_id %}
+                                    {{ i.department_id.name }}
+                                {% else %}
+                                    <span class="text-secondary">&mdash;</span>
                                 {% endif %}
-
-                                {% if user.role == "AGENT" %}
-                                    <a href="{% url 'ticket_comment' i.id %}"
-                                    class="btn btn-sm btn-success fw-semibold mb-1">
-                                        <i class="bi bi-chat-left-text me-1"></i>
-                                        Add Comment
-                                    </a>
-                                {% endif %}
-
                             </td>
 
+                            <td class="text-nowrap">
+                                <span class="sd-tag">{{ i.category_id.name }}</span>
+                            </td>
+
+                            <td class="text-nowrap">
+                                {% if i.priority == "URGENT" %}
+                                    <span class="d-inline-flex align-items-center gap-1 text-danger fw-semibold">
+                                        <span class="sd-status-dot bg-danger"></span> Urgent
+                                    </span>
+                                {% elif i.priority == "HIGH" %}
+                                    <span class="d-inline-flex align-items-center gap-1 text-warning-emphasis fw-semibold">
+                                        <span class="sd-status-dot bg-warning"></span> High
+                                    </span>
+                                {% elif i.priority == "MEDIUM" %}
+                                    <span class="d-inline-flex align-items-center gap-1 text-secondary">
+                                        <span class="sd-status-dot bg-info"></span> Medium
+                                    </span>
+                                {% else %}
+                                    <span class="d-inline-flex align-items-center gap-1 text-secondary">
+                                        <span class="sd-status-dot bg-success"></span> Low
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td class="text-nowrap">
+                                {% if i.status == "OPEN" %}
+                                    <span class="d-inline-flex align-items-center gap-2 fw-medium">
+                                        <span class="sd-status-dot" style="background:#1b4332;"></span> Open
+                                    </span>
+                                {% elif i.status == "ASSIGNED" %}
+                                    <span class="d-inline-flex align-items-center gap-2 fw-medium">
+                                        <span class="sd-status-dot" style="background:#0284c7;"></span> Assigned
+                                    </span>
+                                {% elif i.status == "IN_PROGRESS" %}
+                                    <span class="d-inline-flex align-items-center gap-2 fw-medium">
+                                        <span class="sd-status-dot" style="background:#d97706;"></span> In Progress
+                                    </span>
+                                {% elif i.status == "RESOLVED" or i.status == "CLOSED" %}
+                                    <span class="d-inline-flex align-items-center gap-2 fw-medium text-success">
+                                        <span class="sd-status-dot" style="background:#15803d;"></span> {{ i.get_status_display }}
+                                    </span>
+                                {% else %}
+                                    <span class="d-inline-flex align-items-center gap-2 fw-medium text-secondary">
+                                        <span class="sd-status-dot" style="background:#64748b;"></span> {{ i.get_status_display }}
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            {% if user.role != "AGENT" and user.role != "CUSTOMER" %}
+                            <td class="text-nowrap">
+                                {% if i.assigned_agent_id %}
+                                    {{ i.assigned_agent_id.first_name }} {{ i.assigned_agent_id.last_name }}
+                                {% else %}
+                                    <span class="text-secondary">Unassigned</span>
+                                {% endif %}
+                            </td>
+                            {% endif %}
+
+                            <td class="text-end text-nowrap pe-4">
+                                <div class="d-inline-flex gap-1">
+                                    <a href="{% url 'view_ticket' i.id %}" class="btn btn-sm btn-outline-secondary">
+                                        View
+                                    </a>
+
+                                    {% if user.role == "COMPANY_ADMIN" or user.role == "MANAGER" %}
+                                        <a href="{% url 'assign_to_agents' i.id %}" class="btn btn-sm btn-primary">
+                                            Assign
+                                        </a>
+                                    {% endif %}
+
+                                    {% if user.role == "AGENT" %}
+                                        <a href="{% url 'ticket_comment' i.id %}" class="btn btn-sm btn-primary">
+                                            Update
+                                        </a>
+                                    {% endif %}
+                                </div>
+                            </td>
                         </tr>
-
                         {% empty %}
-                        <tr>
-                            <td colspan="{% if user.role != 'AGENT' and user.role != 'CUSTOMER' %}9{% else %}8{% endif %}"
-                                class="text-center py-5">
-
-                                <i class="bi bi-ticket-perforated display-5 text-muted"></i>
-
-                                <h5 class="fw-bold mt-3">
-                                    No Assigned Tickets Found
-                                </h5>
-
-                                <p class="text-muted mb-0">
-                                    There are currently no tickets available.
-                                </p>
-
+                        <tr id="emptyTicketsRow">
+                            <td colspan="{% if user.role == 'CUSTOMER' %}7{% elif user.role == 'AGENT' %}8{% else %}9{% endif %}"
+                                class="text-center py-5 text-secondary">
+                                No tickets in this queue yet.
                             </td>
                         </tr>
                         {% endfor %}
-
+                        {% if tickets %}
+                        <tr id="noMatchTicketsRow" style="display: none;">
+                            <td colspan="{% if user.role == 'CUSTOMER' %}7{% elif user.role == 'AGENT' %}8{% else %}9{% endif %}"
+                                class="text-center py-5 text-secondary">
+                                No tickets match the selected filter.
+                            </td>
+                        </tr>
+                        {% endif %}
                     </tbody>
                 </table>
-
             </div>
         </div>
-
-        <!-- Card Footer -->
-        <div class="card-footer bg-light border-0 py-3">
-            <small class="text-muted">
-                <i class="bi bi-shield-check me-1"></i>
-                ServiceDesk Ticket Management
-            </small>
-        </div>
-
     </div>
-
-
 </div>
 
+<script>
+    (function () {
+        const pills = document.querySelectorAll('#statusFilterBar .sd-tab-btn');
+        const searchInput = document.getElementById('ticketSearchInput');
+        const rows = document.querySelectorAll('#ticketsTable tbody tr.ticket-row');
+        const countEl = document.getElementById('visibleTicketCount');
+        const noMatchRow = document.getElementById('noMatchTicketsRow');
+
+        const params = new URLSearchParams(window.location.search);
+        let activeStatus = params.get('escalated') === '1'
+            ? 'ESCALATED'
+            : (params.get('status') || 'ALL').toUpperCase();
+
+        function applyFilters() {
+            const query = (searchInput ? searchInput.value : '').trim().toLowerCase();
+            let visible = 0;
+
+            rows.forEach((row) => {
+                const rowStatus = row.getAttribute('data-status');
+                const isEscalated = row.getAttribute('data-escalated') === '1';
+                const rowSearch = row.getAttribute('data-search') || '';
+                const statusMatch = activeStatus === 'ALL'
+                    || (activeStatus === 'ESCALATED' ? isEscalated : rowStatus === activeStatus);
+                const searchMatch = !query || rowSearch.includes(query);
+                const show = statusMatch && searchMatch;
+                row.style.display = show ? '' : 'none';
+                if (show) visible += 1;
+            });
+
+            if (countEl) countEl.textContent = String(visible);
+            if (noMatchRow) noMatchRow.style.display = visible === 0 ? '' : 'none';
+        }
+
+        pills.forEach((pill) => {
+            const pillStatus = pill.getAttribute('data-status');
+            pill.classList.toggle('active', pillStatus === activeStatus);
+            pill.addEventListener('click', () => {
+                activeStatus = pillStatus;
+                pills.forEach((p) => p.classList.toggle('active', p === pill));
+                applyFilters();
+            });
+        });
+
+        if (searchInput) {
+            searchInput.addEventListener('input', applyFilters);
+        }
+
+        applyFilters();
+    })();
+</script>
 {% endblock content %}

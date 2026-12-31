@@ -175,9 +175,10 @@
 
                         <thead class="table-light">
                             <tr>
-                                <th class="text-center py-3">Sr. No.</th>
+                                <th class="text-center py-3">#</th>
                                 <th class="py-3">Team Name</th>
                                 <th class="py-3">Description</th>
+                                <th class="py-3">Members</th>
                                 <th class="text-center py-3">Status</th>
                                 <th class="text-center py-3">Actions</th>
                             </tr>
@@ -203,6 +204,18 @@
                                         {{ k.description|default:"No description" }}
                                     </td>
 
+                                    <td>
+                                        <div class="d-flex flex-wrap gap-1">
+                                            {% for member in k.team_member_ship.all %}
+                                                {% if member.is_active %}
+                                                    <span class="sd-tag">{{ member.user.get_full_name }}</span>
+                                                {% endif %}
+                                            {% empty %}
+                                                <span class="text-secondary small">No members yet</span>
+                                            {% endfor %}
+                                        </div>
+                                    </td>
+
                                     <td class="text-center">
                                         {% if k.is_active %}
                                             <span class="badge bg-success-subtle text-success rounded-pill px-3 py-2">
@@ -218,25 +231,21 @@
                                     </td>
 
                                     <td class="text-center">
-                                        <a href=""
-                                            class="btn btn-sm btn-outline-primary fw-semibold">
-                                            <i class="bi bi-person-plus-fill me-1"></i>
-                                            View Members
-                                        </a>
-
-                                        {% if user.role in '"COMPANY_ADMIN","MANAGER"' %}
+                                        {% if user.role == "COMPANY_ADMIN" or user.role == "MANAGER" %}
                                         <a href="{% url 'add_team_member' k.id %}"
                                             class="btn btn-sm btn-outline-primary fw-semibold">
                                             <i class="bi bi-person-plus-fill me-1"></i>
-                                            Add Members
+                                            Add Member
                                         </a>
+                                        {% else %}
+                                        <span class="text-secondary small">&mdash;</span>
                                         {% endif %}
                                     </td>
                                 </tr>
 
                             {% empty %}
                                 <tr>
-                                    <td colspan="5" class="text-center py-5">
+                                    <td colspan="6" class="text-center py-5">
                                         <i class="bi bi-inbox display-6 text-muted"></i>
                                         <p class="fw-semibold text-muted mt-3 mb-1">
                                             No Teams Available

@@ -1,1233 +1,642 @@
-<!DOCTYPE html>
+{% load static %}
+<!doctype html>
 <html lang="en">
 
 <head>
-    <meta charset="UTF-8">
+    <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ServiceDesk | IT Service Management</title>
+    <link rel="icon" type="image/png" href="{% static 'img/Servicedesk.png' %}">
 
-    <title>ServiceDesk | Smart Support Management</title>
-
-    <!-- Bootstrap 5 -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-
-    <!-- Bootstrap Icons -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
-
-    <!-- Google Fonts -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <style>
-
         :root {
-            --bg: #070b1a;
-            --surface: #10172d;
-            --purple: #852cff;
-            --blue: #246bff;
-            --text: #f5f6ff;
-            --muted: #a3acc7;
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
+            --sd-green-deep: #102820;
+            --sd-green: #1b4332;
+            --sd-green-mid: #2d6a4f;
+            --sd-sage-bg: #f3f7f4;
+            --sd-border: #dce7e0;
+            --sd-ink: #0f241c;
+            --sd-muted: #556b61;
         }
 
         html {
             scroll-behavior: smooth;
-            scroll-padding-top: 90px;
+            scroll-padding-top: 84px;
         }
 
         body {
-            font-family: 'Inter', sans-serif;
-            background: var(--bg);
-            color: var(--text);
-            overflow-x: hidden;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: #f6f8f7;
+            color: var(--sd-ink);
         }
 
-        /* Background Glow */
-
-        body::before {
-            content: "";
-            position: fixed;
-            width: 500px;
-            height: 500px;
-            background: #6824ff;
-            filter: blur(180px);
-            opacity: .20;
-            top: -180px;
-            left: -150px;
-            z-index: -1;
-            pointer-events: none;
+        section[id] {
+            scroll-margin-top: 84px;
         }
 
-        body::after {
-            content: "";
-            position: fixed;
-            width: 450px;
-            height: 450px;
-            background: #1268ff;
-            filter: blur(180px);
-            opacity: .16;
-            right: -150px;
-            bottom: -100px;
-            z-index: -1;
-            pointer-events: none;
+        .sd-lp-nav {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--sd-border);
+            padding: 14px 0;
         }
 
-        /* Navbar */
-
-        .navbar {
-            padding: 18px 0;
-            background: rgba(7, 11, 26, .85);
-            backdrop-filter: blur(20px);
-            border-bottom: 1px solid rgba(255,255,255,.07);
-        }
-
-        .navbar-brand {
-            color: white !important;
-            font-size: 23px;
-            font-weight: 800;
-            letter-spacing: -.8px;
-        }
-
-        .brand-icon {
-            color: #a855f7;
-            font-size: 29px;
-            margin-right: 8px;
-        }
-
-        .nav-link {
-            color: #b9c2dd !important;
-            font-size: 14px;
-            font-weight: 500;
-            margin: 0 10px;
-            transition: .3s;
-        }
-
-        .nav-link:hover {
-            color: #b77aff !important;
-        }
-
-        .btn-primary-custom {
-            color: white;
-            border: none;
-            border-radius: 10px;
-            padding: 12px 25px;
+        .sd-lp-link {
+            color: var(--sd-muted) !important;
             font-weight: 600;
-            background: linear-gradient(110deg, #8b35ff, #315eff);
-            box-shadow: 0 0 25px rgba(119, 52, 255, .3);
-            transition: .3s;
-            text-decoration: none;
+            font-size: 0.92rem;
+            transition: color 0.15s ease;
         }
 
-        .btn-primary-custom:hover {
-            color: white;
-            transform: translateY(-3px);
-            box-shadow: 0 0 35px rgba(119, 52, 255, .55);
+        .sd-lp-link:hover {
+            color: var(--sd-green-deep) !important;
         }
 
-        /* Hero Section */
-
-        .hero {
-            min-height: 680px;
-            display: flex;
-            align-items: center;
-            padding: 90px 0;
-            position: relative;
+        .btn-sd-primary {
+            background: linear-gradient(135deg, var(--sd-green-deep), var(--sd-green-mid));
+            color: #ffffff !important;
+            border: none;
+            font-weight: 600;
+            border-radius: 10px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
         }
 
-        .hero-tag {
+        .btn-sd-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 24px rgba(16, 40, 32, 0.22);
+        }
+
+        .btn-sd-outline {
+            background: #ffffff;
+            color: var(--sd-green);
+            border: 1px solid #c7d9ce;
+            font-weight: 600;
+            border-radius: 10px;
+        }
+
+        .btn-sd-outline:hover {
+            background: #e9f2ec;
+            color: var(--sd-green-deep);
+            border-color: #9dc0ac;
+        }
+
+        .sd-hero-badge {
             display: inline-flex;
             align-items: center;
-            gap: 9px;
-            padding: 9px 16px;
-            color: #c6a4ff;
-            font-size: 12px;
-            font-weight: 600;
-            border: 1px solid rgba(153, 91, 255, .35);
-            background: rgba(125, 48, 255, .10);
-            border-radius: 50px;
-            margin-bottom: 25px;
+            gap: 8px;
+            background: #e6f2ec;
+            color: var(--sd-green);
+            border: 1px solid #cbe0d3;
+            border-radius: 999px;
+            padding: 6px 14px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
         }
 
-        .hero-tag span {
-            height: 7px;
-            width: 7px;
-            background: #a855f7;
-            border-radius: 50%;
-            box-shadow: 0 0 12px #a855f7;
-        }
-
-        .hero h1 {
-            font-size: clamp(42px, 5vw, 68px);
+        .sd-hero-title {
+            font-size: clamp(2.1rem, 4.2vw, 3.35rem);
             font-weight: 800;
             line-height: 1.12;
-            letter-spacing: -2.5px;
-            margin-bottom: 24px;
+            letter-spacing: -0.03em;
+            color: var(--sd-green-deep);
         }
 
-        .gradient-text {
-    background: linear-gradient(100deg, #bd76ff, #4e91ff);
-
-    background-clip: text;
-    -webkit-background-clip: text;
-
-    color: transparent;
-    -webkit-text-fill-color: transparent;
-}
-
-        .hero-description {
-            color: var(--muted);
-            font-size: 16px;
-            line-height: 1.9;
-            max-width: 540px;
-            margin-bottom: 32px;
-        }
-
-        .hero-note {
-            margin-top: 25px;
-            color: #8792b0;
-            font-size: 12px;
-        }
-
-        /* Dashboard Preview */
-
-        .dashboard-preview {
+        .sd-hero-showcase {
             position: relative;
-            padding: 12px;
-            background: rgba(18, 25, 49, .85);
-            border: 1px solid rgba(151, 131, 255, .25);
-            border-radius: 20px;
-            box-shadow: 0 25px 80px rgba(0,0,0,.45),
-                        0 0 45px rgba(110,50,255,.12);
-            transform: perspective(1200px) rotateY(-5deg);
-            transition: .5s;
+            background-color: #eaf2ed;
+            background-image:
+                radial-gradient(circle at 50% 48%, rgba(27, 67, 50, 0.20) 0%, rgba(45, 106, 79, 0.07) 40%, transparent 72%),
+                radial-gradient(rgba(16, 40, 32, 0.22) 1.25px, transparent 1.25px);
+            background-size: 100% 100%, 11px 11px;
+            border: 1px solid var(--sd-border);
+            border-radius: 24px;
+            padding: 28px;
+            box-shadow: 0 24px 55px rgba(16, 40, 32, 0.10);
         }
 
-        .dashboard-preview:hover {
-            transform: perspective(1200px) rotateY(0deg) translateY(-7px);
+        .sd-surface-card {
+            background: #ffffff;
+            border: 1px solid #dfe5e2;
+            border-radius: 12px;
+            box-shadow: 0 1px 2px rgba(16, 40, 32, 0.04);
+            transition: border-color 0.16s ease, box-shadow 0.16s ease;
         }
 
-        .preview-topbar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 10px 12px 18px;
+        .sd-surface-card:hover {
+            border-color: #b7c9c0;
+            box-shadow: 0 6px 18px rgba(16, 40, 32, 0.06);
         }
 
-        .preview-logo {
-            font-size: 13px;
+        .sd-cap-eyebrow {
+            font-size: 0.74rem;
             font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--sd-green);
         }
 
-        .preview-dots {
+        .sd-cap-meta {
             display: flex;
-            gap: 5px;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 16px;
         }
 
-        .preview-dots span {
-            height: 7px;
-            width: 7px;
-            border-radius: 50%;
-            background: #8d54ff;
+        .sd-cap-tag {
+            font-size: 0.73rem;
+            font-weight: 600;
+            color: #263d33;
+            background: #f3f7f4;
+            border: 1px solid #dde6e0;
+            border-radius: 6px;
+            padding: 3px 9px;
         }
 
-        .preview-content {
-            display: grid;
-            grid-template-columns: 65px 1fr;
-            gap: 12px;
-        }
-
-        .preview-sidebar {
-            background: #0b1125;
-            border-radius: 10px;
-            padding: 15px 10px;
-            text-align: center;
-        }
-
-        .preview-sidebar i {
-            display: block;
-            color: #9a7aff;
-            font-size: 17px;
-            margin-bottom: 25px;
-        }
-
-        .preview-main {
-            min-width: 0;
-        }
-
-        .preview-welcome {
-            padding: 18px;
-            background: linear-gradient(110deg, #321078, #154db1);
-            border-radius: 11px;
-            margin-bottom: 12px;
-        }
-
-        .preview-welcome h6 {
-            font-size: 15px;
-            font-weight: 700;
-        }
-
-        .preview-welcome p {
-            font-size: 10px;
-            color: #d2d9ff;
-            margin: 0;
-        }
-
-        .preview-stats {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 8px;
-            margin-bottom: 12px;
-        }
-
-        .preview-stat {
-            padding: 13px 8px;
-            border: 1px solid rgba(255,255,255,.08);
-            background: rgba(255,255,255,.04);
+        .sd-icon-pill {
+            width: 38px;
+            height: 38px;
             border-radius: 9px;
-        }
-
-        .preview-stat i {
-            color: #9c65ff;
-            font-size: 16px;
-        }
-
-        .preview-stat h5 {
-            font-size: 19px;
-            margin: 7px 0 2px;
-            font-weight: 700;
-        }
-
-        .preview-stat small {
-            font-size: 9px;
-            color: #a5aec8;
-        }
-
-        .preview-table {
-            padding: 13px;
-            background: #0b1125;
-            border-radius: 10px;
-        }
-
-        .preview-table h6 {
-            font-size: 12px;
-            margin-bottom: 13px;
-        }
-
-        .preview-row {
-            display: grid;
-            grid-template-columns: 1fr 1fr 55px;
-            gap: 5px;
-            padding: 9px 0;
-            font-size: 9px;
-            color: #c0c8df;
-            border-top: 1px solid rgba(255,255,255,.06);
-        }
-
-        .status {
-            padding: 4px 7px;
-            border-radius: 20px;
-            font-size: 8px;
-            text-align: center;
-            background: rgba(0, 200, 130, .15);
-            color: #35e5ad;
-        }
-
-        .status.pending {
-            color: #ffc65d;
-            background: rgba(255,190,50,.13);
-        }
-
-        /* Features */
-
-        .section-padding {
-            padding: 95px 0;
-        }
-
-        .section-heading {
-            text-align: center;
-            margin-bottom: 55px;
-        }
-
-        .section-heading h2 {
-            font-size: 38px;
-            font-weight: 800;
-            letter-spacing: -1px;
-        }
-
-        .section-heading p {
-            color: var(--muted);
-            margin-top: 15px;
-        }
-
-        .feature-card {
-            height: 100%;
-            padding: 30px;
-            background: linear-gradient(145deg, rgba(25,33,62,.85), rgba(12,18,37,.85));
-            border: 1px solid rgba(255,255,255,.08);
-            border-radius: 16px;
-            transition: .35s;
-        }
-
-        .feature-card:hover {
-            transform: translateY(-8px);
-            border-color: rgba(151,90,255,.5);
-            box-shadow: 0 15px 40px rgba(91,45,200,.15);
-        }
-
-        .feature-icon {
-            height: 52px;
-            width: 52px;
-            display: flex;
+            background: #eef5f0;
+            border: 1px solid #d9e7de;
+            color: var(--sd-green);
+            display: inline-flex;
+            align-items: center;
             justify-content: center;
-            align-items: center;
-            font-size: 23px;
-            color: #c29aff;
-            background: rgba(132, 55, 255, .15);
-            border: 1px solid rgba(150,100,255,.2);
-            border-radius: 14px;
-            margin-bottom: 22px;
+            font-size: 1.05rem;
         }
 
-        .feature-card h5 {
-            font-size: 17px;
+        .sd-step-num {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: var(--sd-green-deep);
+            color: #ffffff;
             font-weight: 700;
-            margin-bottom: 12px;
-        }
-
-        .feature-card p {
-            color: var(--muted);
-            font-size: 13px;
-            line-height: 1.8;
-            margin: 0;
-        }
-
-        /* About */
-
-        .about-list {
-            list-style: none;
-            padding: 0;
-        }
-
-        .about-list li {
-            margin-bottom: 18px;
-            color: #d6dcef;
-            font-size: 14px;
-        }
-
-        .about-list i {
-            color: #35dba5;
-            margin-right: 10px;
-        }
-
-        /* Workflow */
-
-        .workflow-card {
-            padding: 35px;
-            background: linear-gradient(145deg, rgba(25,33,62,.85), rgba(12,18,37,.85));
-            border: 1px solid rgba(255,255,255,.08);
-            border-radius: 18px;
-        }
-
-        .workflow-item {
-            display: flex;
+            font-size: 0.9rem;
+            display: inline-flex;
             align-items: center;
-            gap: 18px;
-            margin-bottom: 22px;
+            justify-content: center;
         }
 
-        .workflow-item:last-child {
-            margin-bottom: 0;
+        .sd-cta-band {
+            background: linear-gradient(135deg, #102820, #1b4332);
+            border-radius: 24px;
+            color: #ffffff;
         }
 
-        .workflow-item .feature-icon {
-            flex-shrink: 0;
-            margin: 0;
+        .sd-lp-footer {
+            background: #102820;
+            color: #d1e3da;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
         }
-
-        .workflow-item h6 {
-            font-weight: 700;
-            margin-bottom: 5px;
-        }
-
-        .workflow-item small {
-            color: var(--muted);
-        }
-
-        .workflow-arrow {
-            color: #8051df;
-            margin: -12px 0 10px 17px;
-        }
-
-        /* CTA */
-
-        .cta-box {
-            padding: 65px 25px;
-            text-align: center;
-            background: linear-gradient(110deg, rgba(88,29,176,.55), rgba(22,73,173,.5));
-            border: 1px solid rgba(171,131,255,.25);
-            border-radius: 22px;
-        }
-
-        .cta-box h2 {
-            font-size: 35px;
-            font-weight: 800;
-            margin-bottom: 15px;
-        }
-
-        .cta-box p {
-            color: #c1c9e4;
-            margin-bottom: 28px;
-        }
-
-        /* Footer */
-
-        footer {
-            border-top: 1px solid rgba(255,255,255,.08);
-            padding: 28px 0;
-            color: #929dbb;
-            font-size: 12px;
-        }
-
-        footer a {
-            color: #aeb9d5;
-            text-decoration: none;
-            margin-left: 18px;
-        }
-
-        footer a:hover {
-            color: white;
-        }
-
-        /* Animation */
-
-        .fade-up {
-            animation: fadeUp .9s ease both;
-        }
-
-        @keyframes fadeUp {
-            from {
-                opacity: 0;
-                transform: translateY(25px);
-            }
-
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        /* Responsive */
-
-        @media(max-width: 991px) {
-
-            .hero {
-                padding: 75px 0;
-            }
-
-            .dashboard-preview {
-                margin-top: 50px;
-                transform: none;
-            }
-
-            .navbar-nav {
-                padding: 15px 0;
-            }
-
-            .navbar .btn-primary-custom {
-                margin-bottom: 10px;
-            }
-        }
-
-        @media(max-width: 576px) {
-
-            .hero h1 {
-                letter-spacing: -1.5px;
-            }
-
-            .section-heading h2 {
-                font-size: 29px;
-            }
-
-            .cta-box h2 {
-                font-size: 27px;
-            }
-
-            .preview-content {
-                grid-template-columns: 40px 1fr;
-            }
-
-            .preview-sidebar {
-                padding: 12px 5px;
-            }
-
-            .preview-stat h5 {
-                font-size: 15px;
-            }
-
-            .preview-row {
-                font-size: 8px;
-            }
-
-            footer .footer-links {
-                display: none;
-            }
-        }
-
     </style>
 </head>
 
 <body>
-
-    <!-- NAVBAR -->
-    <nav class="navbar navbar-expand-lg sticky-top">
-
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg sticky-top sd-lp-nav">
         <div class="container">
-
-            <a class="navbar-brand" href="#home">
-                <i class="bi bi-headset brand-icon"></i>ServiceDesk
+            <a class="navbar-brand d-flex align-items-center" href="{% url 'landing_page' %}">
+                <img src="{% static 'img/servicedesk-wordmark.png' %}"
+                     alt="ServiceDesk"
+                     style="height: 34px; width: auto; object-fit: contain;">
             </a>
 
-            <button class="navbar-toggler bg-light"
+            <button class="navbar-toggler border-0"
                     type="button"
                     data-bs-toggle="collapse"
-                    data-bs-target="#mainNavbar">
-
+                    data-bs-target="#lpNavbar"
+                    aria-controls="lpNavbar"
+                    aria-expanded="false"
+                    aria-label="Toggle navigation">
                 <span class="navbar-toggler-icon"></span>
-
             </button>
 
-            <div class="collapse navbar-collapse" id="mainNavbar">
-
-                <!-- Same page bookmarks only -->
-                <ul class="navbar-nav mx-auto">
-
+            <div class="collapse navbar-collapse" id="lpNavbar">
+                <ul class="navbar-nav mx-auto mb-2 mb-lg-0 gap-lg-3">
                     <li class="nav-item">
-                        <a class="nav-link" href="#home">Home</a>
+                        <a class="nav-link sd-lp-link" href="#features">Features</a>
                     </li>
-
                     <li class="nav-item">
-                        <a class="nav-link" href="#features">Features</a>
+                        <a class="nav-link sd-lp-link" href="#workflow">Workflow</a>
                     </li>
-
                     <li class="nav-item">
-                        <a class="nav-link" href="#about">About</a>
+                        <a class="nav-link sd-lp-link" href="#roles">Roles</a>
                     </li>
-
-                    <li class="nav-item">
-                        <a class="nav-link" href="#contact">Contact</a>
-                    </li>
-
                 </ul>
 
-                <!-- Only functional button -->
-                <div class="d-flex">
-                    <a href="{% url 'login' %}"
-                       class="btn btn-primary-custom">
-
-                        <i class="bi bi-box-arrow-in-right me-1"></i>
-                        Login
-
-                    </a>
+                <div class="d-flex gap-2">
+                    {% if request.user.is_authenticated %}
+                        <a href="{% url 'dashboard' %}" class="btn btn-sd-primary px-4 py-2">
+                            <i class="bi bi-grid-1x2-fill me-1"></i> Go to Dashboard
+                        </a>
+                    {% else %}
+                        <a href="{% url 'login' %}" class="btn btn-sd-primary px-4 py-2">
+                            <i class="bi bi-box-arrow-in-right me-1"></i> Sign In
+                        </a>
+                    {% endif %}
                 </div>
-
             </div>
         </div>
     </nav>
 
-
-    <!-- HERO SECTION -->
-    <section class="hero" id="home">
-
-        <div class="container">
-
-            <div class="row align-items-center">
-
-                <div class="col-lg-6 fade-up">
-
-                    <div class="hero-tag">
-                        <span></span>
-                        SMART SUPPORT MANAGEMENT PLATFORM
-                    </div>
-
-                    <h1>
-                        Support Smarter.
-                        <br>
-                        Work <span class="gradient-text">Faster.</span>
-                        <br>
-                        Stay in Control.
-                    </h1>
-
-                    <p class="hero-description">
-                        Manage tickets, organize teams, track issues
-                        and deliver better customer support — all
-                        from one powerful ServiceDesk platform.
-                    </p>
-
-                    <a href="{% url 'login' %}"
-                       class="btn btn-primary-custom">
-
-                        Login to ServiceDesk
-                        <i class="bi bi-arrow-right ms-2"></i>
-
-                    </a>
-
-                    <div class="hero-note">
-                        <i class="bi bi-shield-check text-success me-2"></i>
-                        Organized support. Better teamwork. Faster resolution.
-                    </div>
-
-                </div>
-
-
-                <!-- DASHBOARD PREVIEW -->
-                <div class="col-lg-6 fade-up">
-
-                    <div class="dashboard-preview">
-
-                        <div class="preview-topbar">
-
-                            <div class="preview-logo">
-                                <i class="bi bi-headset text-purple me-2"></i>
-                                ServiceDesk
-                            </div>
-
-                            <div class="preview-dots">
-                                <span></span>
-                                <span></span>
-                                <span></span>
-                            </div>
-
-                        </div>
-
-                        <div class="preview-content">
-
-                            <div class="preview-sidebar">
-                                <i class="bi bi-grid-fill"></i>
-                                <i class="bi bi-ticket-detailed"></i>
-                                <i class="bi bi-people"></i>
-                                <i class="bi bi-bar-chart"></i>
-                                <i class="bi bi-gear"></i>
-                            </div>
-
-                            <div class="preview-main">
-
-                                <div class="preview-welcome">
-                                    <h6>Welcome to ServiceDesk!</h6>
-                                    <p>Your support workspace at a glance.</p>
-                                </div>
-
-                                <div class="preview-stats">
-
-                                    <div class="preview-stat">
-                                        <i class="bi bi-ticket"></i>
-                                        <h5>24</h5>
-                                        <small>Open Tickets</small>
-                                    </div>
-
-                                    <div class="preview-stat">
-                                        <i class="bi bi-clock-history"></i>
-                                        <h5>12</h5>
-                                        <small>In Progress</small>
-                                    </div>
-
-                                    <div class="preview-stat">
-                                        <i class="bi bi-check-circle"></i>
-                                        <h5>48</h5>
-                                        <small>Resolved</small>
-                                    </div>
-
-                                </div>
-
-                                <div class="preview-table">
-
-                                    <h6>
-                                        <i class="bi bi-lightning-charge-fill text-warning me-2"></i>
-                                        Recent Tickets
-                                    </h6>
-
-                                    <div class="preview-row">
-                                        <span>#TKT-001</span>
-                                        <span>Login Issue</span>
-                                        <span class="status">OPEN</span>
-                                    </div>
-
-                                    <div class="preview-row">
-                                        <span>#TKT-002</span>
-                                        <span>Payment Issue</span>
-                                        <span class="status pending">PENDING</span>
-                                    </div>
-
-                                    <div class="preview-row">
-                                        <span>#TKT-003</span>
-                                        <span>System Error</span>
-                                        <span class="status">OPEN</span>
-                                    </div>
-
-                                    <div class="preview-row">
-                                        <span>#TKT-004</span>
-                                        <span>Network Issue</span>
-                                        <span class="status">OPEN</span>
-                                    </div>
-
-                                </div>
-
-                            </div>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-            </div>
-        </div>
-    </section>
-
-
-    <!-- FEATURES SECTION -->
-    <section class="section-padding" id="features">
-
-        <div class="container">
-
-            <div class="section-heading">
-
-                <span class="hero-tag">
-                    <span></span>
-                    POWERFUL FEATURES
-                </span>
-
-                <h2>
-                    Everything You Need.
-                    <span class="gradient-text">One Platform.</span>
-                </h2>
-
-                <p>
-                    Simplify your support operations with powerful
-                    tools designed for your entire team.
-                </p>
-
-            </div>
-
-            <div class="row g-4">
-
-                <div class="col-md-6 col-lg-4">
-                    <div class="feature-card">
-
-                        <div class="feature-icon">
-                            <i class="bi bi-ticket-detailed"></i>
-                        </div>
-
-                        <h5>Smart Ticket Management</h5>
-
-                        <p>
-                            Create, assign, monitor and resolve support
-                            tickets from a centralized workspace.
-                        </p>
-
-                    </div>
-                </div>
-
-
-                <div class="col-md-6 col-lg-4">
-                    <div class="feature-card">
-
-                        <div class="feature-icon">
-                            <i class="bi bi-diagram-3"></i>
-                        </div>
-
-                        <h5>Department & Team Management</h5>
-
-                        <p>
-                            Organize departments, create teams and manage
-                            responsibilities efficiently.
-                        </p>
-
-                    </div>
-                </div>
-
-
-                <div class="col-md-6 col-lg-4">
-                    <div class="feature-card">
-
-                        <div class="feature-icon">
-                            <i class="bi bi-people"></i>
-                        </div>
-
-                        <h5>Agent Management</h5>
-
-                        <p>
-                            Manage support agents, assign tasks and
-                            improve collaboration across teams.
-                        </p>
-
-                    </div>
-                </div>
-
-
-                <div class="col-md-6 col-lg-4">
-                    <div class="feature-card">
-
-                        <div class="feature-icon">
-                            <i class="bi bi-bar-chart-line"></i>
-                        </div>
-
-                        <h5>Reports & Analytics</h5>
-
-                        <p>
-                            Track ticket performance, monitor progress
-                            and understand your support operations.
-                        </p>
-
-                    </div>
-                </div>
-
-
-                <div class="col-md-6 col-lg-4">
-                    <div class="feature-card">
-
-                        <div class="feature-icon">
-                            <i class="bi bi-shield-lock"></i>
-                        </div>
-
-                        <h5>Role-Based Access</h5>
-
-                        <p>
-                            Provide the right access to administrators,
-                            managers, agents and customers.
-                        </p>
-
-                    </div>
-                </div>
-
-
-                <div class="col-md-6 col-lg-4">
-                    <div class="feature-card">
-
-                        <div class="feature-icon">
-                            <i class="bi bi-chat-dots"></i>
-                        </div>
-
-                        <h5>Comments & Updates</h5>
-
-                        <p>
-                            Keep every ticket organized with comments,
-                            status updates and clear communication.
-                        </p>
-
-                    </div>
-                </div>
-
-            </div>
-        </div>
-    </section>
-
-
-    <!-- ABOUT SECTION -->
-    <section class="section-padding pt-0" id="about">
-
-        <div class="container">
-
+    <!-- Hero Section -->
+    <header class="py-5 my-lg-3">
+        <div class="container py-3">
             <div class="row align-items-center g-5">
-
-                <div class="col-lg-6">
-
-                    <span class="hero-tag">
-                        <span></span>
-                        WHY SERVICEDESK
+                <div class="col-12 col-lg-6">
+                    <span class="sd-hero-badge mb-3">
+                        <i class="bi bi-shield-check"></i> IT Service Management Platform
                     </span>
 
-                    <h2 class="fw-bold mb-4" style="font-size: 38px;">
-                        Bring Your Entire
-                        <span class="gradient-text">Support Team</span>
-                        Together.
-                    </h2>
+                    <h1 class="sd-hero-title mb-3">
+                        Resolve Every Office Request Without the Chaos.
+                    </h1>
 
-                    <p class="hero-description">
-                        ServiceDesk brings your support workflow into
-                        one organized platform. From ticket creation
-                        to final resolution, every step becomes easier
-                        to manage and track.
+                    <p class="lead mb-4" style="color: var(--sd-muted); font-size: 1.08rem;">
+                        ServiceDesk connects organizations, managers, support teams, and customers in one structured ticketing workspace &mdash; from initial request to verified resolution.
                     </p>
 
-                    <ul class="about-list">
-
-                        <li>
-                            <i class="bi bi-check-circle-fill"></i>
-                            Centralized ticket tracking
-                        </li>
-
-                        <li>
-                            <i class="bi bi-check-circle-fill"></i>
-                            Better team coordination
-                        </li>
-
-                        <li>
-                            <i class="bi bi-check-circle-fill"></i>
-                            Clear ticket status visibility
-                        </li>
-
-                        <li>
-                            <i class="bi bi-check-circle-fill"></i>
-                            Organized support operations
-                        </li>
-
-                    </ul>
-
-                </div>
-
-
-                <!-- Workflow -->
-                <div class="col-lg-6">
-
-                    <div class="workflow-card">
-
-                        <div class="d-flex justify-content-between mb-4">
-                            <h5 class="fw-bold">Support Workflow</h5>
-                            <i class="bi bi-diagram-3 fs-4 text-info"></i>
-                        </div>
-
-                        <div class="workflow-item">
-
-                            <div class="feature-icon">
-                                <i class="bi bi-plus-circle"></i>
-                            </div>
-
-                            <div>
-                                <h6>Create Ticket</h6>
-                                <small>Customer raises an issue</small>
-                            </div>
-
-                        </div>
-
-                        <div class="workflow-arrow">
-                            <i class="bi bi-arrow-down"></i>
-                        </div>
-
-                        <div class="workflow-item">
-
-                            <div class="feature-icon">
-                                <i class="bi bi-person-check"></i>
-                            </div>
-
-                            <div>
-                                <h6>Assign to Agent</h6>
-                                <small>Manager assigns the right team</small>
-                            </div>
-
-                        </div>
-
-                        <div class="workflow-arrow">
-                            <i class="bi bi-arrow-down"></i>
-                        </div>
-
-                        <div class="workflow-item">
-
-                            <div class="feature-icon">
-                                <i class="bi bi-gear"></i>
-                            </div>
-
-                            <div>
-                                <h6>Resolve Issue</h6>
-                                <small>Agent works on the ticket</small>
-                            </div>
-
-                        </div>
-
-                        <div class="workflow-arrow">
-                            <i class="bi bi-arrow-down"></i>
-                        </div>
-
-                        <div class="workflow-item">
-
-                            <div class="feature-icon">
-                                <i class="bi bi-check-circle"></i>
-                            </div>
-
-                            <div>
-                                <h6>Close Ticket</h6>
-                                <small>Issue successfully resolved</small>
-                            </div>
-
-                        </div>
-
+                    <div class="d-flex flex-wrap gap-3 mb-4">
+                        {% if request.user.is_authenticated %}
+                            <a href="{% url 'dashboard' %}" class="btn btn-sd-primary btn-lg px-4 py-3">
+                                Open Workspace <i class="bi bi-arrow-right ms-1"></i>
+                            </a>
+                        {% else %}
+                            <a href="{% url 'login' %}" class="btn btn-sd-primary btn-lg px-4 py-3">
+                                Sign In to Workspace <i class="bi bi-arrow-right ms-1"></i>
+                            </a>
+                        {% endif %}
+                        <a href="#workflow" class="btn btn-sd-outline btn-lg px-4 py-3">
+                            See How It Works
+                        </a>
                     </div>
 
+                    <div class="d-flex flex-wrap gap-4 small fw-semibold" style="color: var(--sd-muted);">
+                        <span><i class="bi bi-check2-circle me-1 text-success"></i> Multi-Organization Isolation</span>
+                        <span><i class="bi bi-check2-circle me-1 text-success"></i> Role-Scoped Permissions</span>
+                        <span><i class="bi bi-check2-circle me-1 text-success"></i> Attachment &amp; Audit Trail</span>
+                    </div>
                 </div>
 
+                <div class="col-12 col-lg-6">
+                    <div class="sd-hero-showcase">
+                        <div class="sd-surface-card p-4 mb-3">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <div class="d-flex align-items-center gap-2">
+                                    <img src="{% static 'img/Servicedesk.png' %}"
+                                         alt="ServiceDesk"
+                                         style="width: 28px; height: 28px; object-fit: contain;">
+                                    <span class="fw-bold text-dark">Workspace Architecture</span>
+                                </div>
+                                <span class="badge rounded-pill px-3 py-2" style="background: #e6f2ec; color: #1b4332;">
+                                    Role-Scoped
+                                </span>
+                            </div>
+
+                            <div class="row g-2 text-center">
+                                <div class="col-4">
+                                    <div class="p-3 rounded-3 border" style="background: #f8fbf9;">
+                                        <i class="bi bi-plus-circle fs-5 d-block mb-1" style="color: #1b4332;"></i>
+                                        <div class="small fw-semibold text-dark">1. Raise</div>
+                                        <div class="text-secondary" style="font-size: 0.72rem;">Category &amp; Files</div>
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="p-3 rounded-3 border" style="background: #f8fbf9;">
+                                        <i class="bi bi-diagram-3 fs-5 d-block mb-1" style="color: #1b4332;"></i>
+                                        <div class="small fw-semibold text-dark">2. Assign</div>
+                                        <div class="text-secondary" style="font-size: 0.72rem;">Dept &rarr; Team &rarr; Agent</div>
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="p-3 rounded-3 border" style="background: #f8fbf9;">
+                                        <i class="bi bi-check-circle fs-5 d-block mb-1" style="color: #1b4332;"></i>
+                                        <div class="small fw-semibold text-dark">3. Resolve</div>
+                                        <div class="text-secondary" style="font-size: 0.72rem;">Comments &amp; Status</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row g-3">
+                            <div class="col-6">
+                                <div class="sd-surface-card p-3">
+                                    <div class="small fw-semibold text-secondary mb-1">Live Queue Filters</div>
+                                    <div class="fw-bold text-dark">Status Tabs &amp; Search</div>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="sd-surface-card p-3">
+                                    <div class="small fw-semibold text-secondary mb-1">Tenant Isolation</div>
+                                    <div class="fw-bold text-dark">Company-Scoped Access</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Features / Core Capabilities Section -->
+    <section id="features" class="py-5">
+        <div class="container py-3">
+            <div class="row align-items-end justify-content-between g-3 mb-4 pb-2">
+                <div class="col-12 col-lg-7">
+                    <div class="sd-cap-eyebrow mb-2">Core Capabilities</div>
+                    <h2 class="fw-bold mb-0" style="color: var(--sd-green-deep); letter-spacing: -0.02em;">
+                        Built for High-Clarity Support Operations
+                    </h2>
+                </div>
+                <div class="col-12 col-lg-5">
+                    <p class="small mb-0 text-lg-end" style="color: var(--sd-muted);">
+                        Simple workflows for office teams with strict tenant isolation.
+                    </p>
+                </div>
             </div>
 
+            <!-- Asymmetric Enterprise Bento Grid -->
+            <div class="row g-3">
+                <!-- Featured Capability 1 -->
+                <div class="col-12 col-lg-6">
+                    <div class="sd-surface-card p-4 h-100 d-flex flex-column justify-content-between">
+                        <div>
+                            <div class="d-flex align-items-center gap-3 mb-3">
+                                <span class="sd-icon-pill"><i class="bi bi-bell"></i></span>
+                                <h5 class="fw-bold text-dark mb-0">Real-Time Alerts, Email &amp; Escalations</h5>
+                            </div>
+                            <p class="small mb-0" style="color: var(--sd-muted); line-height: 1.6;">
+                                Keep responders aligned with instant in-app and desktop notifications, automated email updates, and one-click Level 1/Level 2 ticket escalations that automatically elevate priority.
+                            </p>
+                        </div>
+                        <div class="sd-cap-meta">
+                            <span class="sd-cap-tag">Live Notification Feed</span>
+                            <span class="sd-cap-tag">SMTP Email Alerts</span>
+                            <span class="sd-cap-tag">L1 / L2 Escalation</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Featured Capability 2 -->
+                <div class="col-12 col-lg-6">
+                    <div class="sd-surface-card p-4 h-100 d-flex flex-column justify-content-between">
+                        <div>
+                            <div class="d-flex align-items-center gap-3 mb-3">
+                                <span class="sd-icon-pill"><i class="bi bi-bar-chart-line"></i></span>
+                                <h5 class="fw-bold text-dark mb-0">Analytics, Dashboard Insights &amp; CSV Export</h5>
+                            </div>
+                            <p class="small mb-0" style="color: var(--sd-muted); line-height: 1.6;">
+                                Monitor resolution rates, escalation ratios, category demand, and agent workload across selectable time windows, or download clean CSV audit reports in one click.
+                            </p>
+                        </div>
+                        <div class="sd-cap-meta">
+                            <span class="sd-cap-tag">Resolution Rate</span>
+                            <span class="sd-cap-tag">Workload Metrics</span>
+                            <span class="sd-cap-tag">CSV Export</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Secondary 4-Column Row -->
+                <div class="col-12 col-sm-6 col-xl-3">
+                    <div class="sd-surface-card p-4 h-100">
+                        <span class="sd-icon-pill mb-3"><i class="bi bi-buildings"></i></span>
+                        <h6 class="fw-bold text-dark mb-2">Multi-Tenant Structure</h6>
+                        <p class="small mb-0" style="color: var(--sd-muted);">
+                            Isolate companies, departments, support teams, and custom categories cleanly.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="col-12 col-sm-6 col-xl-3">
+                    <div class="sd-surface-card p-4 h-100">
+                        <span class="sd-icon-pill mb-3"><i class="bi bi-diagram-3"></i></span>
+                        <h6 class="fw-bold text-dark mb-2">Structured Team Routing</h6>
+                        <p class="small mb-0" style="color: var(--sd-muted);">
+                            Assign incoming tickets smoothly across departments, teams, and specialists.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="col-12 col-sm-6 col-xl-3">
+                    <div class="sd-surface-card p-4 h-100">
+                        <span class="sd-icon-pill mb-3"><i class="bi bi-shield-lock"></i></span>
+                        <h6 class="fw-bold text-dark mb-2">Role-Scoped Permissions</h6>
+                        <p class="small mb-0" style="color: var(--sd-muted);">
+                            Dedicated workspaces for Admins, Managers, Agents, and Requesters.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="col-12 col-sm-6 col-xl-3">
+                    <div class="sd-surface-card p-4 h-100">
+                        <span class="sd-icon-pill mb-3"><i class="bi bi-paperclip"></i></span>
+                        <h6 class="fw-bold text-dark mb-2">Protected Attachments</h6>
+                        <p class="small mb-0" style="color: var(--sd-muted);">
+                            Upload screenshots and PDFs safely with extension checks and authorized downloads.
+                        </p>
+                    </div>
+                </div>
+            </div>
         </div>
     </section>
 
-
-    <!-- CONTACT / LOGIN SECTION -->
-    <section class="section-padding pt-0" id="contact">
-
-        <div class="container">
-
-            <div class="cta-box">
-
-                <span class="hero-tag">
-                    <span></span>
-                    SERVICEDESK SUPPORT PLATFORM
-                </span>
-
-                <h2>
-                    Better Support Starts
-                    <span class="gradient-text">Here.</span>
+    <!-- Workflow Section -->
+    <section id="workflow" class="py-5">
+        <div class="container py-3">
+            <div class="text-center mx-auto mb-5" style="max-width: 600px;">
+                <span class="sd-hero-badge mb-2">Support Workflow</span>
+                <h2 class="fw-bold mt-2 mb-2" style="color: var(--sd-green-deep);">
+                    From Ticket Creation to Resolution in Four Steps
                 </h2>
-
-                <p>
-                    Bring your tickets, teams and support operations
-                    together with ServiceDesk.
-                </p>
-
-                <a href="{% url 'login' %}"
-                   class="btn btn-primary-custom">
-
-                    <i class="bi bi-box-arrow-in-right me-1"></i>
-                    Login Now
-
-                </a>
-
             </div>
 
+            <div class="row g-4">
+                <div class="col-12 col-md-6 col-lg-3">
+                    <div class="sd-surface-card p-4 h-100">
+                        <span class="sd-step-num mb-3">1</span>
+                        <h6 class="fw-bold text-dark">Raise a Ticket</h6>
+                        <p class="small mb-0" style="color: var(--sd-muted);">
+                            Customers or staff log an issue with category, priority, description, and supporting files.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="col-12 col-md-6 col-lg-3">
+                    <div class="sd-surface-card p-4 h-100">
+                        <span class="sd-step-num mb-3">2</span>
+                        <h6 class="fw-bold text-dark">Route to Team</h6>
+                        <p class="small mb-0" style="color: var(--sd-muted);">
+                            Company Admins or Managers select the department, support team, and responsible agent.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="col-12 col-md-6 col-lg-3">
+                    <div class="sd-surface-card p-4 h-100">
+                        <span class="sd-step-num mb-3">3</span>
+                        <h6 class="fw-bold text-dark">Investigate &amp; Update</h6>
+                        <p class="small mb-0" style="color: var(--sd-muted);">
+                            Assigned agents review ticket metadata and attachments, post comments, and advance status.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="col-12 col-md-6 col-lg-3">
+                    <div class="sd-surface-card p-4 h-100">
+                        <span class="sd-step-num mb-3">4</span>
+                        <h6 class="fw-bold text-dark">Resolve &amp; Close</h6>
+                        <p class="small mb-0" style="color: var(--sd-muted);">
+                            Completed tickets transition to Resolved/Closed while dashboard metrics update automatically.
+                        </p>
+                    </div>
+                </div>
+            </div>
         </div>
     </section>
 
+    <!-- Roles Section -->
+    <section id="roles" class="py-5">
+        <div class="container py-3">
+            <div class="sd-surface-card p-4 p-md-5">
+                <div class="row align-items-center g-4">
+                    <div class="col-12 col-lg-4">
+                        <span class="sd-hero-badge mb-2">Role Architecture</span>
+                        <h3 class="fw-bold mt-2 mb-2" style="color: var(--sd-green-deep);">
+                            Tailored Views for Every Role
+                        </h3>
+                        <p class="small mb-0" style="color: var(--sd-muted);">
+                            Each user sees only the navigation, tickets, and controls relevant to their responsibilities.
+                        </p>
+                    </div>
+                    <div class="col-12 col-lg-8">
+                        <div class="row g-3">
+                            <div class="col-12 col-sm-6">
+                                <div class="p-3 rounded-3 border bg-light">
+                                    <div class="fw-bold text-dark small mb-1">Super Admin</div>
+                                    <div class="text-secondary small">Manages organizations, company admins, and platform metrics.</div>
+                                </div>
+                            </div>
+                            <div class="col-12 col-sm-6">
+                                <div class="p-3 rounded-3 border bg-light">
+                                    <div class="fw-bold text-dark small mb-1">Company Admin &amp; Manager</div>
+                                    <div class="text-secondary small">Manages departments, teams, categories, users, and ticket assignment.</div>
+                                </div>
+                            </div>
+                            <div class="col-12 col-sm-6">
+                                <div class="p-3 rounded-3 border bg-light">
+                                    <div class="fw-bold text-dark small mb-1">Support Agent</div>
+                                    <div class="text-secondary small">Works assigned tickets, posts updates, and marks resolutions.</div>
+                                </div>
+                            </div>
+                            <div class="col-12 col-sm-6">
+                                <div class="p-3 rounded-3 border bg-light">
+                                    <div class="fw-bold text-dark small mb-1">Customer</div>
+                                    <div class="text-secondary small">Submits new support tickets and tracks progress on own requests.</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
 
-    <!-- FOOTER -->
-    <footer class="bg-dark text-white mt-5 border-top border-secondary">
+    <!-- Bottom CTA -->
+    <section class="py-5">
+        <div class="container">
+            <div class="sd-cta-band p-4 p-md-5 text-center">
+                <h2 class="fw-bold mb-2">Ready to Streamline Your Support Desk?</h2>
+                <p class="mb-4 opacity-75">
+                    Sign in to access your organization's dashboard, ticket queues, and team routing.
+                </p>
+                {% if request.user.is_authenticated %}
+                    <a href="{% url 'dashboard' %}" class="btn btn-light btn-lg fw-semibold px-4" style="color: #102820;">
+                        Go to Dashboard <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                {% else %}
+                    <a href="{% url 'login' %}" class="btn btn-light btn-lg fw-semibold px-4" style="color: #102820;">
+                        Sign In Now <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </section>
 
-        <div class="container py-5">
+    <!-- Footer -->
+    <footer class="sd-lp-footer py-5 mt-4">
+        <div class="container">
             <div class="row g-4">
+                <div class="col-lg-4 col-md-6">
+                    <div class="d-flex align-items-center gap-2 mb-3">
+                        <span class="bg-white rounded-3 p-1 d-inline-flex">
+                            <img src="{% static 'img/Servicedesk.png' %}"
+                                 alt="ServiceDesk"
+                                 style="width: 28px; height: 28px; object-fit: contain;">
+                        </span>
+                        <span class="fw-bold fs-5 text-white">ServiceDesk</span>
+                    </div>
+                    <p class="small mb-0 opacity-75">
+                        An enterprise IT Service Management platform built to organize support queues, team routing, and issue resolution.
+                    </p>
+                </div>
 
                 <div class="col-lg-3 col-md-6">
-                    <a class="navbar-brand fw-bold fs-3 text-white text-decoration-none" href="{% url 'landing_page' %}">
-                        <i class="bi bi-headset me-2 text-primary"></i>
-                        ServiceDesk
-                    </a>
-
-                    <p class="text-white-50 mt-3 lh-lg">
-                        We are <strong class="text-white">ServiceDesk</strong>,
-                        a web-based IT Service Management (ITSM) platform
-                        designed to streamline organizational support operations,
-                        manage service requests, track technical issues, and
-                        improve communication between customers, support agents,
-                        managers, and administrators.
-                    </p>
-
-                </div>
-
-                <div class="col-lg-4 col-md-6">
-                    <h5 class="fw-bold mb-3">Get In Touch!</h5>
-                    <div class="d-flex gap-3 mb-3">
-                        <i class="bi bi-geo-alt-fill text-primary fs-5"></i>
-                        <p class="text-white-50 mb-0">{{ add }}</p>
-                    </div>
-                    <div class="d-flex gap-3 mb-3">
-                        <i class="bi bi-telephone-fill text-primary fs-5"></i>
-                        <p class="text-white-50 mb-0">{{ mob }}</p>
-                    </div>
-
-                    <div class="d-flex gap-3 mb-3">
-                        <i class="bi bi-envelope-fill text-primary fs-5"></i>
-                        <p class="text-white-50 mb-0">{{ email }}</p>
-                    </div>
-
+                    <h6 class="fw-bold text-white mb-3">Contact</h6>
+                    <ul class="list-unstyled small opacity-75 mb-0">
+                        {% if add %}<li class="mb-2"><i class="bi bi-geo-alt me-2"></i>{{ add }}</li>{% endif %}
+                        {% if mob %}<li class="mb-2"><i class="bi bi-telephone me-2"></i>{{ mob }}</li>{% endif %}
+                        {% if email %}<li class="mb-2"><i class="bi bi-envelope me-2"></i>{{ email }}</li>{% endif %}
+                        {% if not add and not mob and not email %}<li><i class="bi bi-envelope me-2"></i>support@servicedesk.local</li>{% endif %}
+                    </ul>
                 </div>
 
                 <div class="col-lg-2 col-md-6">
-                    <h5 class="fw-bold mb-3">Quick Links</h5>
-                    <ul class="list-unstyled">
-                        <li class="mb-3">
-                            <a href="{% url 'dashboard' %}"
-                            class="text-decoration-none text-white-50">
-                                Dashboard
-                            </a>
-                        </li>
-
-                        <li class="mb-3">
-                            <a href="{% url 'home' %}"
-                            class="text-decoration-none text-white-50">
-                                Organizations
-                            </a>
-                        </li>
-
-                        <li class="mb-3">
-                            <a href="{% url 'create_tickets' %}"
-                            class="text-decoration-none text-white-50">
-                                Create Ticket
-                            </a>
-                        </li>
-
-                        <li class="mb-3">
-                            <a href="{% url 'view_assigned_tickets' %}"
-                            class="text-decoration-none text-white-50">
-                                Assigned Tickets
-                            </a>
-                        </li>
-
+                    <h6 class="fw-bold text-white mb-3">Workspace</h6>
+                    <ul class="list-unstyled small mb-0">
+                        <li class="mb-2"><a href="{% url 'dashboard' %}" class="text-decoration-none text-white-50">Dashboard</a></li>
+                        <li class="mb-2"><a href="{% url 'view_assigned_tickets' %}" class="text-decoration-none text-white-50">Ticket Queue</a></li>
+                        <li class="mb-2"><a href="{% url 'create_tickets' %}" class="text-decoration-none text-white-50">Create Ticket</a></li>
+                        <li><a href="{% url 'home' %}" class="text-decoration-none text-white-50">Organizations</a></li>
                     </ul>
-
                 </div>
 
                 <div class="col-lg-3 col-md-6">
-                    <h5 class="fw-bold mb-3">Follow Us</h5>
+                    <h6 class="fw-bold text-white mb-3">Connect</h6>
                     <div class="d-flex gap-3">
-
                         {% if social.facebook %}
-                        <a href="{{ social.facebook }}"
-                        target="_blank" rel="noopener noreferrer"
-                        class="text-primary fs-4">
-                            <i class="bi bi-facebook"></i>
-                        </a>
+                            <a href="{{ social.facebook }}" target="_blank" rel="noopener noreferrer" class="text-white-50 fs-5"><i class="bi bi-facebook"></i></a>
                         {% endif %}
-
                         {% if social.instagram %}
-                        <a href="{{ social.instagram }}"
-                        target="_blank" rel="noopener noreferrer"
-                        class="text-primary fs-4">
-                            <i class="bi bi-instagram"></i>
-                        </a>
+                            <a href="{{ social.instagram }}" target="_blank" rel="noopener noreferrer" class="text-white-50 fs-5"><i class="bi bi-instagram"></i></a>
                         {% endif %}
-
                         {% if social.twitter %}
-                        <a href="{{ social.twitter }}"
-                        target="_blank" rel="noopener noreferrer"
-                        class="text-primary fs-4">
-                            <i class="bi bi-twitter-x"></i>
-                        </a>
+                            <a href="{{ social.twitter }}" target="_blank" rel="noopener noreferrer" class="text-white-50 fs-5"><i class="bi bi-twitter-x"></i></a>
                         {% endif %}
-
                         {% if social.youtube %}
-                        <a href="{{ social.youtube }}"
-                        target="_blank" rel="noopener noreferrer"
-                        class="text-primary fs-4">
-                            <i class="bi bi-youtube"></i>
-                        </a>
+                            <a href="{{ social.youtube }}" target="_blank" rel="noopener noreferrer" class="text-white-50 fs-5"><i class="bi bi-youtube"></i></a>
+                        {% endif %}
+                        {% if not social.facebook and not social.instagram and not social.twitter and not social.youtube %}
+                            <span class="small opacity-75">Enterprise IT Support Portal</span>
                         {% endif %}
                     </div>
                 </div>
             </div>
 
-            <hr class="border-secondary my-4">
-            <div class="text-center text-white-50">
-                <small>
-                    © {% now "Y" %} ServiceDesk. All Rights Reserved.
-                </small>
+            <hr class="my-4" style="border-color: rgba(255, 255, 255, 0.12);">
+            <div class="text-center small opacity-75">
+                &copy; {% now "Y" %} ServiceDesk. All Rights Reserved.
             </div>
-
         </div>
-
     </footer>
 
-
-
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-
 </body>
 </html>

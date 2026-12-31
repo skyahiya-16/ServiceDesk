@@ -1,154 +1,85 @@
-
 {% extends "base.html" %}
-{% block title %}Ticket Comment | ServiceDesk{% endblock %}
+{% block title %}Update Ticket | ServiceDesk{% endblock %}
+
 {% block content %}
-
-<div class="container py-5">
+<div class="container py-2">
     <div class="row justify-content-center">
-        <div class="col-12 col-md-9 col-lg-7 col-xl-6">
-
-            <!-- Page Heading -->
-            <div class="text-center mb-4">
-                <div class="bg-primary bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3"
-                     style="width: 65px; height: 65px;">
-                    <i class="bi bi-chat-left-text-fill text-primary fs-2"></i>
-                </div>
-
-                <h3 class="fw-bold mb-2">Ticket Comment</h3>
-                <p class="text-muted mb-0">
-                    Update the ticket status and share your comments.
-                </p>
-            </div>
-
-            <!-- Main Card -->
-            <div class="card border-0 shadow rounded-4 overflow-hidden">
-
-                <!-- Card Header -->
-                <div class="card-header bg-primary text-white border-0 p-4">
-                    <h5 class="fw-bold mb-1">
-                        <i class="bi bi-chat-dots-fill me-2"></i>
-                        Add Ticket Comment
-                    </h5>
-                    <p class="small text-white-50 mb-0">
-                        Provide an update regarding this support ticket.
+        <div class="col-12 col-lg-8 col-xl-7">
+            <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-4">
+                <div>
+                    <h4 class="fw-bold text-dark mb-1">Update Ticket &amp; Post Comment</h4>
+                    <p class="text-secondary small mb-0">
+                        Advance resolution progress and notify the requester and managers.
                     </p>
                 </div>
+                <div class="d-flex gap-2">
+                    <a href="{% url 'view_ticket' context.ticket.id %}" class="btn btn-outline-secondary btn-sm fw-semibold text-nowrap">
+                        View Ticket
+                    </a>
+                    <a href="{% url 'view_assigned_tickets' %}" class="btn btn-outline-secondary btn-sm fw-semibold text-nowrap">
+                        Back to Queue
+                    </a>
+                </div>
+            </div>
 
-                <!-- Card Body -->
-                <div class="card-body p-4 p-md-5">
+            {% if error %}
+                <div class="alert alert-danger alert-dismissible fade show mb-4" role="alert">
+                    {{ error }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endif %}
 
+            <div class="card border-0 overflow-hidden">
+                <div class="card-header bg-white px-4 py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <div>
+                        <span class="sd-tag me-2">{{ context.ticket.ticket_number }}</span>
+                        <span class="fw-semibold text-dark">{{ context.ticket.subject }}</span>
+                    </div>
+                    <span class="sd-tag">Current: {{ context.ticket.get_status_display }}</span>
+                </div>
+
+                <div class="card-body p-4">
                     <form method="POST">
                         {% csrf_token %}
 
-                        <!-- Ticket Information -->
-                        <div class="mb-4">
-                            <h6 class="fw-bold mb-3">
-                                <i class="bi bi-ticket-perforated-fill text-primary me-2"></i>
-                                Ticket Information
-                            </h6>
-
-                            <label for="ticket" class="form-label fw-semibold">
-                                Ticket Number
-                            </label>
-
-                            <input
-                                type="text"
-                                id="ticket"
-                                class="form-control form-control-lg bg-light"
-                                value="{{ context.ticket.ticket_number }}"
-                                readonly
-                            >
-                        </div>
-
-                        <hr class="my-4">
-
-                        <!-- Status -->
-                        <div class="mb-4">
-                            <label for="status" class="form-label fw-semibold">
-                                <i class="bi bi-flag-fill text-primary me-2"></i>
+                        <div class="mb-3">
+                            <label for="status" class="form-label fw-semibold text-dark small">
                                 Ticket Status <span class="text-danger">*</span>
                             </label>
-
-                            <select
-                                name="status"
-                                id="status"
-                                class="form-select form-select-lg"
-                                required
-                            >
-                                <option value="{{ context.ticket.status }}" selected disabled>
-                                    {{ context.ticket.status }}
-                                </option>
-
+                            <select name="status" id="status" class="form-select" required>
                                 {% for key, value in context.status %}
-                                    <option value="{{ key }}">
+                                    <option value="{{ key }}" {% if context.ticket.status == key %}selected{% endif %}>
                                         {{ value }}
                                     </option>
                                 {% endfor %}
                             </select>
-
-                            <div class="form-text">
-                                Select the updated status of this ticket.
-                            </div>
+                            <div class="form-text">Keep the current status or move the ticket to the next stage.</div>
                         </div>
 
-                        <!-- Comment -->
                         <div class="mb-4">
-                            <label for="comment" class="form-label fw-semibold">
-                                <i class="bi bi-pencil-square text-primary me-2"></i>
-                                Write Your Comment <span class="text-danger">*</span>
+                            <label for="comment" class="form-label fw-semibold text-dark small">
+                                Comment / Resolution Note <span class="text-danger">*</span>
                             </label>
-
-                            <textarea
-                                name="comment"
-                                id="comment"
-                                class="form-control"
-                                rows="5"
-                                placeholder="Write your comment here..."
-                                required
-                            ></textarea>
-
-                            <div class="form-text">
-                                Add relevant information, progress updates, or resolution details.
-                            </div>
+                            <textarea name="comment"
+                                      id="comment"
+                                      class="form-control"
+                                      rows="5"
+                                      placeholder="Describe troubleshooting steps, findings, or resolution details..."
+                                      required></textarea>
                         </div>
 
-                        <hr class="my-4">
-
-                        <!-- Buttons -->
-                        <div class="d-flex flex-column flex-sm-row justify-content-end gap-2">
-
-                            <a
-                                href="{% url 'view_assigned_tickets' %}"
-                                class="btn btn-outline-secondary btn-lg fw-semibold"
-                            >
-                                <i class="bi bi-x-circle me-2"></i>
+                        <div class="d-flex justify-content-end gap-2">
+                            <a href="{% url 'view_assigned_tickets' %}" class="btn btn-outline-secondary fw-semibold px-4">
                                 Cancel
                             </a>
-
-                            <button
-                                type="submit"
-                                class="btn btn-primary btn-lg fw-semibold"
-                            >
-                                <i class="bi bi-send-fill me-2"></i>
-                                Add Comment
+                            <button type="submit" class="btn btn-primary fw-semibold px-4">
+                                Post Update
                             </button>
-
                         </div>
-
                     </form>
                 </div>
-
-                <!-- Card Footer -->
-                <div class="card-footer bg-light border-0 text-center py-3">
-                    <small class="text-muted">
-                        <i class="bi bi-shield-check me-1"></i>
-                        ServiceDesk Ticket Updates
-                    </small>
-                </div>
-
             </div>
         </div>
     </div>
 </div>
-
 {% endblock content %}

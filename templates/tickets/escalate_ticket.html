@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Escalate Ticket | ServiceDesk{% endblock %}
+
+{% block content %}
+<div class="container py-2">
+    <div class="row justify-content-center">
+        <div class="col-12 col-lg-8 col-xl-7">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h4 class="fw-bold text-dark mb-1">Escalate Support Ticket</h4>
+                    <p class="text-secondary small mb-0">
+                        Raise ticket urgency and notify workspace managers and responders.
+                    </p>
+                </div>
+                <a href="{% url 'view_ticket' ticket.id %}" class="btn btn-outline-secondary btn-sm fw-semibold">
+                    Back to Ticket
+                </a>
+            </div>
+
+            {% if error %}
+                <div class="alert alert-danger alert-dismissible fade show mb-4" role="alert">
+                    {{ error }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endif %}
+
+            <div class="card border-0 overflow-hidden">
+                <div class="card-header bg-white px-4 py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <div>
+                        <span class="sd-tag me-2">{{ ticket.ticket_number }}</span>
+                        <span class="fw-semibold text-dark">{{ ticket.subject }}</span>
+                    </div>
+                    <span class="sd-tag">
+                        Priority: {{ ticket.get_priority_display }}
+                        {% if ticket.is_escalated %} &middot; L{{ ticket.escalation_level }}{% endif %}
+                    </span>
+                </div>
+
+                <div class="card-body p-4">
+                    {% if ticket.status == "CLOSED" %}
+                        <div class="alert alert-secondary mb-0">
+                            This ticket is already closed and cannot be escalated.
+                        </div>
+                    {% else %}
+                    <form method="POST">
+                        {% csrf_token %}
+
+                        <div class="mb-3">
+                            <label for="level" class="form-label fw-semibold text-dark small">
+                                Escalation Level <span class="text-danger">*</span>
+                            </label>
+                            <select name="level" id="level" class="form-select" required>
+                                <option value="1" {% if ticket.escalation_level < 2 %}selected{% endif %}>
+                                    Level 1 &mdash; Manager Review (sets Priority at least High)
+                                </option>
+                                <option value="2" {% if ticket.escalation_level >= 2 %}selected{% endif %}>
+                                    Level 2 &mdash; Urgent Executive Escalation (sets Priority Urgent)
+                                </option>
+                            </select>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="reason" class="form-label fw-semibold text-dark small">
+                                Escalation Reason <span class="text-danger">*</span>
+                            </label>
+                            <textarea name="reason"
+                                      id="reason"
+                                      class="form-control"
+                                      rows="4"
+                                      maxlength="255"
+                                      placeholder="Explain SLA breach risk, business impact, or blocker requiring immediate attention..."
+                                      required>{{ ticket.escalation_reason }}</textarea>
+                        </div>
+
+                        <div class="d-flex justify-content-end gap-2">
+                            <a href="{% url 'view_ticket' ticket.id %}" class="btn btn-outline-secondary fw-semibold px-4">
+                                Cancel
+                            </a>
+                            <button type="submit" class="btn btn-danger fw-semibold px-4">
+                                Confirm Escalation
+                            </button>
+                        </div>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock content %}

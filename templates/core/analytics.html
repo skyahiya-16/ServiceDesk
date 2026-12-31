@@ -1,0 +1,217 @@
+{% extends "base.html" %}
+{% block title %}Analytics & Reporting | ServiceDesk{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+    <!-- Top Header + Date Filters + CSV Export -->
+    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 mb-4">
+        <div>
+            <h4 class="fw-bold text-dark mb-0">Analytics &amp; Reporting</h4>
+            <small class="text-secondary">
+                Service performance, escalation rate, and responder workload
+                {% if request.user.company %} &middot; {{ request.user.company.name }}{% endif %}
+            </small>
+        </div>
+
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <div class="btn-group btn-group-sm" role="group" aria-label="Time window">
+                <a href="?days=all" class="btn {% if selected_days == 'all' %}btn-primary{% else %}btn-outline-secondary{% endif %}">All Time</a>
+                <a href="?days=7" class="btn {% if selected_days == '7' %}btn-primary{% else %}btn-outline-secondary{% endif %}">7 Days</a>
+                <a href="?days=30" class="btn {% if selected_days == '30' %}btn-primary{% else %}btn-outline-secondary{% endif %}">30 Days</a>
+                <a href="?days=90" class="btn {% if selected_days == '90' %}btn-primary{% else %}btn-outline-secondary{% endif %}">90 Days</a>
+            </div>
+
+            <a href="{% url 'export_analytics_csv' %}" class="btn btn-outline-secondary btn-sm fw-semibold">
+                <i class="bi bi-download me-1"></i> Export CSV
+            </a>
+        </div>
+    </div>
+
+    <!-- Key Metrics -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-xl-3">
+            <div class="card sd-kpi-card h-100">
+                <div class="card-body p-4">
+                    <div class="text-secondary small fw-medium mb-1">Total Tickets</div>
+                    <h2 class="fw-bold mb-0 text-dark">{{ summary.total }}</h2>
+                    <small class="text-secondary">{{ summary.active_backlog }} active backlog</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-xl-3">
+            <div class="card sd-kpi-card h-100">
+                <div class="card-body p-4">
+                    <div class="text-secondary small fw-medium mb-1">Resolution Rate</div>
+                    <h2 class="fw-bold mb-0 text-dark">{{ summary.resolution_rate }}%</h2>
+                    <small class="text-secondary">{{ summary.resolved_total }} resolved or closed</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-xl-3">
+            <div class="card sd-kpi-card h-100">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <span class="text-secondary small fw-medium">Escalated</span>
+                        <span class="sd-status-dot bg-danger"></span>
+                    </div>
+                    <h2 class="fw-bold mb-0 text-dark">{{ summary.escalated }}</h2>
+                    <small class="text-secondary">{{ summary.escalation_rate }}% escalation rate</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-xl-3">
+            <div class="card sd-kpi-card h-100">
+                <div class="card-body p-4">
+                    <div class="text-secondary small fw-medium mb-1">Unassigned Active</div>
+                    <h2 class="fw-bold mb-0 text-dark">{{ summary.unassigned }}</h2>
+                    <small class="text-secondary">Awaiting team routing</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Breakdown Charts (Pure Flat Progress Bars) -->
+    <div class="row g-3 mb-4">
+        <div class="col-12 col-lg-4">
+            <div class="card h-100">
+                <div class="card-header bg-white px-4 py-3 fw-semibold text-dark">By Priority</div>
+                <div class="card-body p-4">
+                    {% for item in summary.by_priority %}
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between small mb-1">
+                            <span class="fw-medium text-dark">{{ item.label }}</span>
+                            <span class="text-secondary">{{ item.count }} ({{ item.pct }}%)</span>
+                        </div>
+                        <div class="progress" style="height: 7px; background: #edf2ef;">
+                            <div class="progress-bar" style="width: {{ item.pct }}%; background: #1b4332;"></div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <p class="text-secondary small mb-0">No ticket data in selected range.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-lg-4">
+            <div class="card h-100">
+                <div class="card-header bg-white px-4 py-3 fw-semibold text-dark">By Category</div>
+                <div class="card-body p-4">
+                    {% for item in summary.by_category %}
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between small mb-1">
+                            <span class="fw-medium text-dark">{{ item.label }}</span>
+                            <span class="text-secondary">{{ item.count }} ({{ item.pct }}%)</span>
+                        </div>
+                        <div class="progress" style="height: 7px; background: #edf2ef;">
+                            <div class="progress-bar" style="width: {{ item.pct }}%; background: #2d6a4f;"></div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <p class="text-secondary small mb-0">No category breakdown available.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-lg-4">
+            <div class="card h-100">
+                <div class="card-header bg-white px-4 py-3 fw-semibold text-dark">By Department</div>
+                <div class="card-body p-4">
+                    {% for item in summary.by_department %}
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between small mb-1">
+                            <span class="fw-medium text-dark">{{ item.label }}</span>
+                            <span class="text-secondary">{{ item.count }} ({{ item.pct }}%)</span>
+                        </div>
+                        <div class="progress" style="height: 7px; background: #edf2ef;">
+                            <div class="progress-bar" style="width: {{ item.pct }}%; background: #40916c;"></div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <p class="text-secondary small mb-0">No department assignments yet.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Agent Workload & Recent Escalations -->
+    <div class="row g-3">
+        <div class="col-12 col-lg-6">
+            <div class="card h-100 overflow-hidden">
+                <div class="card-header bg-white px-4 py-3 fw-semibold text-dark">Agent Workload</div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th class="ps-4">Agent</th>
+                                    <th class="text-end">Assigned</th>
+                                    <th class="text-end">Resolved</th>
+                                    <th class="text-end pe-4">Escalated</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for row in summary.agent_workload %}
+                                <tr>
+                                    <td class="ps-4 fw-medium text-dark">{{ row.agent }}</td>
+                                    <td class="text-end">{{ row.total }}</td>
+                                    <td class="text-end text-success fw-medium">{{ row.resolved }}</td>
+                                    <td class="text-end pe-4 text-danger">{{ row.escalated }}</td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="4" class="text-center py-4 text-secondary small">No agent assignments recorded yet.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-lg-6">
+            <div class="card h-100 overflow-hidden">
+                <div class="card-header bg-white px-4 py-3 d-flex justify-content-between align-items-center">
+                    <span class="fw-semibold text-dark">Recent Escalations</span>
+                    <a href="{% url 'view_assigned_tickets' %}?escalated=1" class="small text-decoration-none fw-semibold">
+                        View All
+                    </a>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th class="ps-4">Ticket</th>
+                                    <th>Level</th>
+                                    <th>Reason</th>
+                                    <th class="text-end pe-4">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for t in escalated_tickets %}
+                                <tr>
+                                    <td class="ps-4 fw-semibold text-nowrap">{{ t.ticket_number }}</td>
+                                    <td class="text-nowrap"><span class="sd-tag text-danger">L{{ t.escalation_level }}</span></td>
+                                    <td class="text-truncate" style="max-width: 210px;">{{ t.escalation_reason|default:t.subject }}</td>
+                                    <td class="text-end pe-4">
+                                        <a href="{% url 'view_ticket' t.id %}" class="btn btn-sm btn-outline-secondary">View</a>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="4" class="text-center py-4 text-secondary small">No escalated tickets.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

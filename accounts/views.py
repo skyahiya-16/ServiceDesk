@@ -1,131 +1,190 @@
+import hashlib
 from django.contrib import messages
-from django.shortcuts import redirect, render
-from django.contrib.auth import authenticate,login as auth_login, logout as auth_logout
+from django.contrib.auth import authenticate, login as auth_login, logout as auth_logout
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.password_validation import validate_password
+from django.core.cache import cache
+from django.core.exceptions import ValidationError
+from django.core.validators import validate_email
+from django.http import HttpResponseForbidden
+from django.shortcuts import redirect, render
 
-from accounts.models import *
-from organization.models import *
+from accounts.models import User
+from organization.models import Company, Department
+
+LOGIN_MAX_ATTEMPTS = 5
+LOGIN_LOCKOUT_SECONDS = 300
+
+
+def _strip(value):
+    return value.strip() if isinstance(value, str) else ""
+
+
+def _rate_limit_keys(request, email):
+    ip = request.META.get("REMOTE_ADDR") or "unknown"
+    digest = hashlib.sha256(f"{ip}:{email}".encode("utf-8")).hexdigest()[:32]
+    return f"login_fail:{digest}", f"login_ip_fail:{hashlib.sha256(ip.encode('utf-8')).hexdigest()[:32]}"
+
 
 def login(request):
-    if request.method=="POST":
-        email = request.POST.get("email").strip()
-        password = request.POST.get("password").strip()
-        user = authenticate(email=email,password=password)
+    if request.user.is_authenticated:
+        return redirect("dashboard")
 
+    if request.method == "POST":
+        email = _strip(request.POST.get("email")).lower()
+        password = _strip(request.POST.get("password"))
+        pair_key, ip_key = _rate_limit_keys(request, email)
+
+        if (cache.get(pair_key, 0) >= LOGIN_MAX_ATTEMPTS) or (cache.get(ip_key, 0) >= LOGIN_MAX_ATTEMPTS * 3):
+            return render(
+                request,
+                "accounts/login.html",
+                {"error": "Too many failed login attempts. Please wait 5 minutes and try again."},
+                status=429,
+            )
+
+        user = authenticate(request=request, email=email, password=password)
         if user is None:
-            return render(request,"accounts/login.html",{"error":"Invalid Email or Password."})
-        else:
-            auth_login(request,user)
-            return redirect("dashboard")
+            cache.set(pair_key, cache.get(pair_key, 0) + 1, LOGIN_LOCKOUT_SECONDS)
+            cache.set(ip_key, cache.get(ip_key, 0) + 1, LOGIN_LOCKOUT_SECONDS)
+            return render(request, "accounts/login.html", {"error": "Invalid Email or Password."})
 
-    return render(request,"accounts/login.html")
+        cache.delete(pair_key)
+        cache.delete(ip_key)
+        auth_login(request, user)
+        return redirect("dashboard")
 
-
+    return render(request, "accounts/login.html")
 
 
 @login_required
 def logout(request):
     auth_logout(request)
+    messages.info(request, "You have been signed out.")
     return redirect("login")
-
-
 
 
 @login_required
 def sign_up(request):
-        if request.user.role in ["SUPER_ADMIN","COMPANY_ADMIN","MANAGER"]:
+    if request.user.role not in {"SUPER_ADMIN", "COMPANY_ADMIN", "MANAGER"}:
+        return HttpResponseForbidden("You do not have permission to create users.")
 
-            if request.user.role=="SUPER_ADMIN":
-                roles = User.Role.choices[1]
-                companies = Company.objects.all()
-                context = {
-                    "roles":roles,
-                    "companies":companies
-                }
+    if request.user.role == "SUPER_ADMIN":
+        roles = User.Role.choices[1]
+        companies = Company.objects.all()
+        context = {
+            "roles": roles,
+            "companies": companies,
+        }
+        allowed_roles = {User.Role.COMPANY_ADMIN}
+    else:
+        if request.user.role == "COMPANY_ADMIN":
+            roles = User.Role.choices[2:]
+        else:
+            roles = User.Role.choices[3:]
+        allowed_roles = {choice[0] for choice in roles}
+        context = {
+            "roles": roles,
+            "departments": Department.objects.filter(is_active=True, company=request.user.company).all(),
+        }
 
-            else: 
-                if request.user.role=="COMPANY_ADMIN":
-                    roles = User.Role.choices[2:]
-                elif request.user.role=="MANAGER":
-                    roles = User.Role.choices[3:]
+    if request.method == "POST":
+        f_name = _strip(request.POST.get("f_name"))
+        l_name = _strip(request.POST.get("l_name"))
+        phone = _strip(request.POST.get("phone"))
+        email = _strip(request.POST.get("email")).lower()
+        password = _strip(request.POST.get("password"))
+        role = request.POST.get("role")
 
-                context = {
-                    "roles":roles,
-                    "departments": Department.objects.filter(is_active=True,company=request.user.company).all()
-                }
+        if request.user.role == "SUPER_ADMIN":
+            company = Company.objects.filter(id=request.POST.get("company")).first()
+        else:
+            company = request.user.company
 
-            
-            if request.method == "POST":
-                f_name = request.POST.get("f_name")
-                l_name = request.POST.get("l_name")
-                phone = request.POST.get("phone")
-                email = request.POST.get("email")
-                password = request.POST.get("password")
+        if company is None:
+            return render(request, "accounts/signup.html", {"context": context, "error": "Please select a valid organization."})
 
-                company_id = request.POST.get("company")
-                company = Company.objects.filter(id=company_id).first()
+        if role not in allowed_roles:
+            return render(request, "accounts/signup.html", {"context": context, "error": "Please select a valid user role."})
 
-                if request.user.role == "SUPER_ADMIN":
-                    existing_admin = User.objects.filter(role = "COMPANY_ADMIN",company=company).first()
-                    if existing_admin:
-                        return render(request,"accounts/signup.html",{"context":context,"error":f"{existing_admin.first_name} {existing_admin.last_name} Company Admin Already Exists In {company.name}!"})
+        if not f_name or not l_name:
+            return render(
+                request,
+                "accounts/signup.html",
+                {"context": context, "error": "First name and last name are required."},
+            )
 
-                if request.user.role != "SUPER_ADMIN":
-                    department_id = request.POST.get("department")
-                    department = Department.objects.filter(id=department_id).first()
+        if request.user.role == "SUPER_ADMIN":
+            existing_admin = User.objects.filter(role="COMPANY_ADMIN", company=company).first()
+            if existing_admin:
+                return render(
+                    request,
+                    "accounts/signup.html",
+                    {
+                        "context": context,
+                        "error": f"{existing_admin.first_name} {existing_admin.last_name} is already the Company Admin for {company.name}.",
+                    },
+                )
+            department = None
+        else:
+            department_id = request.POST.get("department")
+            department = Department.objects.filter(id=department_id, company=company, is_active=True).first()
 
-                role = request.POST.get("role")
+        if User.objects.filter(email=email).exists():
+            return render(request, "accounts/signup.html", {"context": context, "error": "An account with this email already exists."})
 
-                existing_user = User.objects.filter(email=email.strip()).first()
-                if existing_user:
-                    return render(request,"accounts/signup.html",{"context":context,"error":"Email Is Already Exists!"})
+        try:
+            validate_email(email)
+        except ValidationError:
+            return render(request, "accounts/signup.html", {"context": context, "error": "Please enter a valid email address."})
 
-                if not email.endswith("@gmail.com") or email.count("gmail.com")!=1:
-                    return render(request,"accounts/signup.html",{"context":context,"error":"Please Enter Valid Email!"})
+        if User.objects.filter(phone=phone).exists():
+            return render(request, "accounts/signup.html", {"context": context, "error": "An account with this phone number already exists."})
 
-                existing_phone = User.objects.filter(phone=phone.strip()).first()
-                if existing_phone:
-                    return render(request,"accounts/signup.html",{"context":context,"error":"Phone Number Is Already Exists!"})
+        if len(phone) != 10 or not phone.isdigit():
+            return render(
+                request,
+                "accounts/signup.html",
+                {"context": context, "error": "Phone number must contain exactly 10 digits."},
+            )
+        if phone[0] not in "6789":
+            return render(request, "accounts/signup.html", {"context": context, "error": "Please enter a valid 10-digit phone number."})
 
+        try:
+            validate_password(password, user=User(email=email, first_name=f_name, last_name=l_name))
+        except ValidationError as exc:
+            return render(request, "accounts/signup.html", {"context": context, "error": " ".join(exc.messages)})
 
-                if len(phone)!=10:
-                    return render(request,"accounts/signup.html",{"context":context,"error":"Phone Number Must Be Contain 10 Digits!"})
-                
-                if phone[0] not in "6789":
-                    return render(request,"accounts/signup.html",{"context":context,"error":"Please Enter Valid Phone Number!"})
+        if request.user.role == "SUPER_ADMIN":
+            User.objects.create_user(
+                first_name=f_name.capitalize(),
+                last_name=l_name.capitalize(),
+                phone=phone,
+                email=email,
+                password=password,
+                company=company,
+                role=role,
+            )
+            messages.success(
+                request,
+                f"{f_name.capitalize()} {l_name.capitalize()} added as Company Admin for {company.name}.",
+            )
+        else:
+            User.objects.create_user(
+                first_name=f_name.capitalize(),
+                last_name=l_name.capitalize(),
+                phone=phone,
+                email=email,
+                password=password,
+                company=company,
+                department=department,
+                role=role,
+            )
+            messages.success(
+                request,
+                f"{f_name.capitalize()} {l_name.capitalize()} added to {company.name}.",
+            )
 
-                if len(password)<8:
-                    return render(request,"accounts/signup.html",{"context":context,"error":"Password Must Be Contain 8 Digits!"})
+        return redirect("dashboard")
 
-                if password=="12345678":
-                    return render(request,"accounts/signup.html",{"context":context,"error":"Password Must Not Be Simple!"})
-
-
-                if request.user.role=="SUPER_ADMIN":
-                    User.objects.create_user(
-                        first_name = f_name.strip().capitalize(),
-                        last_name = l_name.strip().capitalize(),
-                        phone=phone.strip(),
-                        email=email.strip().lower(),
-                        password=password.strip(),
-                        company=company,
-                        role=role
-                    )
-                    messages.success(request,f"{f_name.strip().capitalize()} {l_name.strip().capitalize()} Is Now Company Admin Of {company.name}!")
-
-                else:
-                    User.objects.create_user(
-                        first_name = f_name.strip().capitalize(),
-                        last_name = l_name.strip().capitalize(),
-                        phone=phone.strip(),
-                        email=email.strip().lower(),
-                        password=password.strip(),
-                        company=company,
-                        department=department,
-                        role=role,
-                    )
-                    messages.success(request,f"{f_name.strip().capitalize()} {l_name.strip().capitalize()} Is Now {role.capitalize()} Of {company.name}!")
-
-                return redirect("dashboard")
-        
-        return render(request,"accounts/signup.html",{"context":context})
+    return render(request, "accounts/signup.html", {"context": context})

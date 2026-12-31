@@ -47,6 +47,17 @@ class Ticket(models.Model):
     description = models.TextField(blank=True)
     priority = models.CharField(max_length=20, choices=Priority.choices,default=Priority.URGENT)
     status = models.CharField(max_length=20, choices=Status.choices,default=Status.OPEN)
+    is_escalated = models.BooleanField(default=False, db_index=True)
+    escalation_level = models.PositiveSmallIntegerField(default=0)
+    escalation_reason = models.CharField(max_length=255, blank=True)
+    escalated_at = models.DateTimeField(null=True, blank=True)
+    escalated_by = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="escalated_tickets",
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -64,7 +75,7 @@ class Ticket(models.Model):
 
 class TicketAttachment(models.Model):
     ticket = models.ForeignKey(Ticket,on_delete=models.PROTECT,related_name="tkt_attachment")
-    uploaded_by = models.ForeignKey(User,on_delete=models.ForeignKey,related_name="tkt_user")
+    uploaded_by = models.ForeignKey(User,on_delete=models.PROTECT,related_name="tkt_user")
     file = models.FileField(upload_to="tickets/")
     filename = models.CharField(max_length=150)
     file_size = models.PositiveBigIntegerField(null=True,blank=True)
@@ -80,10 +91,33 @@ class TicketComment(models.Model):
         INTERNAL = "INTERNAL","Internal"
 
     ticket = models.ForeignKey(Ticket,on_delete=models.PROTECT,related_name="tkt_comment")
-    user = models.ForeignKey(User,on_delete=models.ForeignKey,related_name="user_comment")
+    user = models.ForeignKey(User,on_delete=models.PROTECT,related_name="user_comment")
     comment = models.TextField()
     visibility = models.CharField(max_length=20,choices=Visibility.choices,default=Visibility.PUBLIC)
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
         return f"{self.ticket} - {self.user}"
+
+
+class Notification(models.Model):
+    class Kind(models.TextChoices):
+        CREATED = "CREATED", "Created"
+        ASSIGNED = "ASSIGNED", "Assigned"
+        COMMENTED = "COMMENTED", "Commented"
+        STATUS_CHANGED = "STATUS_CHANGED", "Status Changed"
+        ESCALATED = "ESCALATED", "Escalated"
+
+    recipient = models.ForeignKey(User, on_delete=models.CASCADE, related_name="notifications")
+    ticket = models.ForeignKey(Ticket, on_delete=models.CASCADE, null=True, blank=True, related_name="notifications")
+    title = models.CharField(max_length=150)
+    message = models.CharField(max_length=255)
+    kind = models.CharField(max_length=20, choices=Kind.choices, default=Kind.CREATED)
+    is_read = models.BooleanField(default=False, db_index=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.recipient} - {self.title}"

@@ -47,11 +47,19 @@
             </a>
             {% endif %}
 
+            {% if user.role == "AGENT" %}
+            <a href="{% url 'dashboard' %}"
+               class="btn btn-outline-secondary fw-semibold">
+                <i class="bi bi-arrow-left me-2"></i>
+                Back to Dashboard
+            </a>
+            {% else %}
             <a href="{% url 'home' %}"
                class="btn btn-outline-secondary fw-semibold">
                 <i class="bi bi-arrow-left me-2"></i>
                 Back
             </a>
+            {% endif %}
         </div>
 
     </div>
@@ -90,7 +98,7 @@
 
                     <thead class="table-light">
                         <tr>
-                            <th class="text-center py-3">Sr. No.</th>
+                            <th class="text-center py-3">#</th>
                             <th class="py-3">Category Name</th>
                             <th class="py-3">Description</th>
                             <th class="text-center py-3">Status</th>

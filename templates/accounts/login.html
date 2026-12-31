@@ -1,285 +1,159 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Login | ServiceDesk{% endblock %}
+{% block title %}Sign In | ServiceDesk{% endblock %}
 
-{% block content %}
+{% block unauth_content %}
+<div class="py-2 py-lg-4">
+    <div class="card sd-auth-split border-0">
+        <div class="row g-0 align-items-stretch">
+            <!-- Left English Green Particle Showcase -->
+            <div class="col-12 col-lg-6 sd-auth-particle-panel d-none d-lg-flex">
+                <canvas class="sd-particle-canvas" aria-hidden="true"></canvas>
 
-<style>
-
-
-
-.login-wrapper {
-    min-height: calc(100vh - 72px);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 30px 15px;
-}
-
-.login-card {
-    width: 100%;
-    max-width: 440px;
-    background: linear-gradient(
-        145deg,
-        rgba(25, 33, 62, .97),
-        rgba(13, 19, 39, .98)
-    );
-    border: 1px solid rgba(168, 85, 247, .25);
-    border-radius: 22px;
-    box-shadow:
-        0 25px 70px rgba(0, 0, 0, .4),
-        0 0 35px rgba(132, 44, 255, .10);
-    overflow: hidden;
-    animation: loginFade .7s ease;
-}
-
-.login-card-body {
-    padding: 42px;
-}
-
-.login-logo {
-    width: 100px;
-    height: 100px;
-    object-fit: contain;
-    padding: 10px;
-    background: rgba(255, 255, 255, .06);
-    border: 1px solid rgba(255, 255, 255, .1);
-    border-radius: 20px;
-    margin-bottom: 22px;
-}
-
-.login-heading {
-    color: #fff;
-    font-size: 26px;
-    font-weight: 800;
-    letter-spacing: -.7px;
-    margin-bottom: 9px;
-}
-
-.login-subtitle {
-    color: #9da9c8;
-    font-size: 13px;
-    margin-bottom: 32px;
-}
-
-.login-card .form-label {
-    color: #e7eaff;
-    font-size: 13px;
-    font-weight: 600;
-    margin-bottom: 9px;
-}
-
-.login-card .form-control {
-    background: #0c142b !important;
-    border: 1px solid rgba(255, 255, 255, .12) !important;
-    color: white !important;
-    border-radius: 10px !important;
-    padding: 13px 15px;
-    font-size: 14px;
-}
-
-.login-card .form-control::placeholder {
-    color: #74809f !important;
-}
-
-.login-card .form-control:focus {
-    border-color: #9251ff !important;
-    box-shadow: 0 0 0 3px rgba(132, 44, 255, .15) !important;
-}
-
-.login-input-group {
-    position: relative;
-}
-
-.login-input-group .input-icon {
-    position: absolute;
-    left: 15px;
-    top: 50%;
-    transform: translateY(-50%);
-    color: #9c73ef;
-    z-index: 2;
-    font-size: 16px;
-}
-
-.login-input-group .form-control {
-    padding-left: 43px;
-}
-
-.login-btn {
-    width: 100%;
-    padding: 13px;
-    color: white;
-    border: none;
-    border-radius: 10px;
-    font-weight: 700;
-    font-size: 14px;
-    background: linear-gradient(110deg, #8535ff, #315eff);
-    box-shadow: 0 5px 20px rgba(132, 44, 255, .25);
-    transition: .3s;
-}
-
-.login-btn:hover {
-    color: white;
-    transform: translateY(-3px);
-    box-shadow: 0 0 28px rgba(132, 44, 255, .45);
-}
-
-.login-footer {
-    text-align: center;
-    color: #7f8ba9;
-    font-size: 11px;
-    margin-top: 28px;
-}
-
-.login-footer i {
-    color: #35dba5;
-    margin-right: 5px;
-}
-
-@keyframes loginFade {
-    from {
-        opacity: 0;
-        transform: translateY(25px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-@media(max-width: 480px) {
-    .login-card-body {
-        padding: 30px 22px;
-    }
-
-    .login-heading {
-        font-size: 23px;
-    }
-}
-
-</style>
-
-
-<div class="login-wrapper">
-
-    <div class="login-card">
-
-        <div class="login-card-body">
-
-            <!-- Error Message -->
-            {% if error %}
-                <div class="alert alert-danger alert-dismissible fade show"
-                     role="alert">
-
-                    <i class="bi bi-exclamation-circle me-2"></i>
-                    {{ error }}
-
-                    <button type="button"
-                            class="btn-close"
-                            data-bs-dismiss="alert">
-                    </button>
-
+                <div class="sd-auth-showcase-brand d-flex align-items-center gap-2">
+                    <img src="{% static 'img/Servicedesk.png' %}"
+                         alt="ServiceDesk"
+                         style="width: 26px; height: 26px; object-fit: contain;">
+                    <span class="fw-bold" style="color: #102820; font-size: 0.95rem; letter-spacing: 0.02em;">
+                        SERVICEDESK
+                    </span>
                 </div>
-            {% endif %}
 
-
-            <!-- Logo and Heading -->
-            <div class="text-center">
-
-                <img src="{% static 'img/Servicedesk.png' %}"
-                     alt="MCC Logo"
-                     class="login-logo">
-
-                <h3 class="login-heading">
-                    Welcome Back!
-                </h3>
-
-                <p class="login-subtitle">
-                    Sign in to your ServiceDesk account
-                </p>
-
-            </div>
-
-
-            <!-- Login Form -->
-            <form method="post">
-
-                {% csrf_token %}
-
-                <!-- Email -->
-                <div class="mb-4">
-
-                    <label for="email" class="form-label">
-                        Email Address
-                    </label>
-
-                    <div class="login-input-group">
-
-                        <i class="bi bi-envelope input-icon"></i>
-
-                        <input type="email"
-                               class="form-control form-control-lg"
-                               id="email"
-                               name="email"
-                               placeholder="Enter your email"
-                               required>
-
+                <div class="sd-auth-nodes">
+                    <div class="sd-node-badge">
+                        <span class="sd-node-chip" aria-hidden="true"><i class="bi bi-ticket-perforated"></i></span>
+                        <span class="sd-node-tick" aria-hidden="true"></span>
                     </div>
 
-                </div>
+                    <div class="sd-preview-widget">
+                        <div class="sd-preview-tabs" role="tablist" aria-label="Workspace preview modes">
+                            <button type="button"
+                                    class="sd-preview-tab active"
+                                    role="tab"
+                                    aria-selected="true"
+                                    data-copy="Route employee requests directly to specialized IT teams with live SLA tracking, audit-safe permissions, and instant desktop alerts."
+                                    data-chips="Ticket Queue|Auto Dispatch|SLA Alerts|Audit Log">
+                                <i class="bi bi-kanban"></i>
+                                Ticket Triage
+                            </button>
+                            <button type="button"
+                                    class="sd-preview-tab"
+                                    role="tab"
+                                    aria-selected="false"
+                                    data-copy="Organize departments, agent groups, and priority categories inside one unified workspace tailored for operations teams."
+                                    data-chips="Departments|Team Routing|Asset Tags|Live Updates">
+                                <i class="bi bi-diagram-3"></i>
+                                Team Dispatch
+                            </button>
+                        </div>
 
+                        <p class="sd-preview-copy" data-preview-copy>
+                            Route employee requests directly to specialized IT teams with live SLA tracking, audit-safe permissions, and instant desktop alerts.
+                        </p>
 
-                <!-- Password -->
-                <div class="mb-4">
-
-                    <label for="password" class="form-label">
-                        Password
-                    </label>
-
-                    <div class="login-input-group">
-
-                        <i class="bi bi-lock input-icon"></i>
-
-                        <input type="password"
-                               class="form-control form-control-lg"
-                               id="password"
-                               name="password"
-                               placeholder="Enter your password"
-                               required>
-
+                        <div class="sd-preview-chips" data-preview-chips>
+                            <span class="sd-preview-chip active">Ticket Queue</span>
+                            <span class="sd-preview-chip">Auto Dispatch</span>
+                            <span class="sd-preview-chip">SLA Alerts</span>
+                            <span class="sd-preview-chip">Audit Log</span>
+                        </div>
                     </div>
 
+                    <div class="sd-node-badge sd-node-badge--bottom">
+                        <span class="sd-node-tick" aria-hidden="true"></span>
+                        <span class="sd-node-chip" aria-hidden="true">SD</span>
+                    </div>
                 </div>
 
-
-                <!-- Login Button -->
-                <div class="d-grid">
-
-                    <button type="submit" class="login-btn">
-
-                        <i class="bi bi-box-arrow-in-right me-2"></i>
-                        Login to ServiceDesk
-
-                    </button>
-
+                <div class="sd-auth-showcase-copy">
+                    <h2 class="mb-0">
+                        One Click Away from<br>Calm IT Operations
+                    </h2>
                 </div>
-
-            </form>
-
-
-            <!-- Footer -->
-            <div class="login-footer">
-
-                <i class="bi bi-shield-check"></i>
-                Secure ServiceDesk Access
-
             </div>
 
+            <!-- Right Sign-In Form -->
+            <div class="col-12 col-lg-6 sd-auth-form-panel">
+                <div class="sd-auth-form-inner">
+                    {% if error %}
+                        <div class="alert alert-danger alert-dismissible fade show small py-2 mb-3" role="alert">
+                            {{ error }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    {% endif %}
+
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }} alert-dismissible fade show small py-2 mb-3" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+
+                    <div class="mb-4">
+                        <h3 class="fw-bold text-dark mb-1" style="font-size: 1.55rem;">Sign in</h3>
+                        <p class="text-secondary small mb-0">You are a few moments away from your support workspace.</p>
+                    </div>
+
+                    <form method="post">
+                        {% csrf_token %}
+
+                        <div class="mb-3">
+                            <label for="email" class="form-label fw-semibold text-dark small mb-1">Email</label>
+                            <input type="email"
+                                   class="form-control sd-auth-input"
+                                   id="email"
+                                   name="email"
+                                   autocomplete="username"
+                                   spellcheck="false"
+                                   enterkeyhint="next"
+                                   placeholder="Enter your work email"
+                                   required>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="password" class="form-label fw-semibold text-dark small mb-1">Password</label>
+                            <div class="sd-password-wrap">
+                                <input type="password"
+                                       class="form-control sd-auth-input"
+                                       id="password"
+                                       name="password"
+                                       autocomplete="current-password"
+                                       enterkeyhint="done"
+                                       placeholder="Enter your password"
+                                       required>
+                                <button type="button"
+                                        class="sd-password-toggle"
+                                        data-password-toggle="password"
+                                        aria-label="Show password"
+                                        aria-pressed="false">
+                                    <i class="bi bi-eye" aria-hidden="true"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="d-grid mb-3">
+                            <button type="submit" class="btn sd-auth-submit">
+                                Sign in
+                            </button>
+                        </div>
+                    </form>
+
+                    <div class="text-center pt-2">
+                        <p class="text-secondary mb-0" style="font-size: 0.78rem;">
+                            Accounts are provisioned by your workspace administrator.
+                            <a href="{% url 'landing_page' %}" class="fw-semibold text-decoration-none" style="color: #102820;">
+                                Overview
+                            </a>
+                        </p>
+                    </div>
+                </div>
+            </div>
         </div>
-
     </div>
-
 </div>
 
+<script src="{% static 'js/auth-ui.js' %}" defer></script>
 {% endblock %}
